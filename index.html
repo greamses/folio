@@ -171,11 +171,11 @@ const M={f:'Followers',v:'Views',l:'Likes'};
 const mark='<svg class="mark" width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fff"/><g transform="matrix(1 0 -.23 1 11.5 0)" fill="#244fec"><rect x="22" y="46" width="15" height="31" rx="7.5"/><rect x="42" y="23" width="15" height="54" rx="7.5"/><rect x="62" y="32" width="15" height="33" rx="7.5"/></g></svg>';
 
 /* ---------- state ---------- */
-const blank=()=>({accounts:[],appId:'1495268938599218',ytKey:'',ig:true,biz:false,pin:null,last:0});
+const blank=()=>({accounts:[],appId:'1481323350200378',ytKey:'',ig:false,biz:false,pin:null,last:0});
 let S=blank();
 const clean=a=>({id:String(a.id||uid()),p:P[a.p]?a.p:'other',name:String(a.name||'Account').slice(0,80),handle:String(a.handle||'').slice(0,80),src:['fb','ig','yt'].includes(a.src)?a.src:'manual',ref:String(a.ref||''),
   snaps:(Array.isArray(a.snaps)?a.snaps:[]).filter(s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.d)).map(s=>({d:s.d,...Object.fromEntries(['f','v','l'].map(k=>[k,Number.isFinite(s[k])&&s[k]>=0?s[k]:null]))})).sort((a,b)=>a.d<b.d?-1:1)});
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S={...blank(),...j,appId:blank().appId,accounts:(j.accounts||[]).map(clean)}}catch{}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S={...blank(),...j,appId:blank().appId,ig:false,accounts:(j.accounts||[]).map(clean)}}catch{}
 let saveWarned=false;
 const save=()=>{if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!saveWarned){saveWarned=true;toast('This browser is blocking storage, so changes will be lost when you close Folio.')}}};
 const sample=()=>{const mk=(p,name,handle,f,g,v,l,seed)=>{const snaps=[];let F=f,V=v,L=l,r=seed;for(let i=0;i<=91;i++){snaps.unshift({d:ago(i),f:Math.round(F),v:v==null?null:Math.round(V),l:l==null?null:Math.round(L)});r=(r*16807)%2147483647;const k=r/2147483647;F-=g*(k*2.2-.25);if(v!=null)V-=g*30*(.4+k);if(l!=null)L-=g*4*(.4+k)}return{id:'s'+seed,p,name,handle,src:'manual',ref:'',snaps}};
@@ -285,7 +285,7 @@ overview(){
   `<div style="padding:34px 0 20px;max-width:30ch"><h1 style="font-size:36px;font-weight:800">All your followers, one balance</h1></div>`}</header>
   <main>${tag()}${list.length?`<div class="trio">${Object.keys(M).map(k=>`<button class="tap" data-metric="${k}" aria-pressed="${k===metric}"><span class="soft small">${M[k]}</span><span class="num">${short(total(k))}</span></button>`).join('')}</div>
   <div class="head"><h2>Accounts</h2><button class="lnk" data-tab="accounts">View all</button></div><div class="list">${list.slice(0,4).map(row).join('')}</div>`:
-  `<div class="empty"><h2>Connect Facebook</h2><p class="soft">Folio reads your Facebook Pages and the Instagram accounts linked to them.</p><button class="btn" data-pick="facebook">${FBGO}</button></div>`}</main>`},
+  `<div class="empty"><h2>Connect Facebook</h2><p class="soft">Folio reads the followers and likes of the Pages you manage.</p><button class="btn" data-pick="facebook">${FBGO}</button></div>`}</main>`},
 accounts(){
   return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="btn" data-do="add">Add</button></div><div class="list" id="alist">${alist()}</div></main>`},
 compare(){
@@ -335,12 +335,11 @@ const D={
 add(){open('Add account',`<p class="soft">For now Folio connects Facebook only. Your Pages update by themselves.</p><div class="pick">${Object.entries(P).filter(([k])=>k==='facebook').map(([k,[n]])=>`<button class="tap" data-pick="${k}">${badge(k)}<span><b>${n}</b><br><span class="soft small">${k==='facebook'||k==='instagram'?'Log in':k==='youtube'?'Connect':'Type in'}</span></span></button>`).join('')}</div>`)},
 meta(){
   open('Connect Facebook',`<p>Log in on Facebook’s own window. Folio never sees your email or password.</p>
-  <label class="ck"><input type="checkbox" id="fb-ig" ${S.ig?'checked':''}>Include Instagram accounts linked to my Pages</label>
   <label class="ck"><input type="checkbox" id="fb-biz" ${S.biz?'checked':''}>My Page is in a Business portfolio</label>${errp}
   ${btn('fb-go',FBGO)}
-  <p class="soft small">Folio reads Pages and Instagram business or creator accounts. Meta does not share numbers for personal profiles.</p>`,()=>{
+  <p class="soft small">Folio reads Pages you manage. Meta does not share numbers for personal profiles.</p>`,()=>{
     const b=$('#fb-go'),er=SB.querySelector('.err');
-    $('#fb-ig').onchange=e=>{S.ig=e.target.checked;save()};$('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
+    $('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
     /* Facebook's window must open straight from the tap, so its script loads first and the button waits for it */
     const ready=()=>{b.disabled=true;b.querySelector('.t').textContent='Getting Facebook ready';
       return loadSDK(S.appId).then(()=>{er.textContent='';b.querySelector('.t').innerHTML=FBGO},e=>{er.textContent=e.message;b.querySelector('.t').textContent='Try again'}).finally(()=>b.disabled=false)};
