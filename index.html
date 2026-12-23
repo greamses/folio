@@ -82,6 +82,11 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .seg.icons svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg.icons .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
 .seg.icons .gl i{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--blue)}
+.seg.goo{position:relative}.seg.goo button{position:relative;z-index:1;transition:color .25s}
+.seg.goo button[aria-pressed=true]{background:transparent;color:inherit}.seg.goo button.hot{color:#fff}
+.seg.goo .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
+.seg.goo .gl i{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--pill,var(--blue))}
+.hero .seg.goo{--pill:#fff}.hero .seg.goo button.hot{color:var(--blue)}
 .chart{height:168px;display:flex;gap:clamp(2px,.8vw,8px);align-items:stretch;transform:skewX(-13deg);margin:18px 18px 6px;touch-action:pan-y;outline-offset:8px}
 .chart>span{flex:1;position:relative}
 .chart i{position:absolute;left:0;right:0;border-radius:99px;background:#ffffffb8;transform-origin:bottom;min-height:4px;animation:rise .5s var(--out) backwards;animation-delay:calc(var(--i)*12ms)}
@@ -169,17 +174,23 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const bars='<span class="bars"><i></i><i></i><i></i></span>';
 const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICO={followers:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',views:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',total:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',gain:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'};
+const gooSegs=(o,cur,k)=>`<div class="seg goo" role="group">${o.map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${v==cur}">${t}</button>`).join('')}<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span></div>`;
 const iconRow=()=>`<div class="seg icons lt" role="group" aria-label="What to compare">${[['metric','f',M.f,ICO.followers],['metric','v',M.v,ICO.views],['metric','l',M.l,ICO.likes],['cmp','total','Total now',ICO.total],['cmp','gain','Gained',ICO.gain]].map(([kind,v,t,p])=>`<button data-${kind}="${v}" aria-label="${t}" title="${t}" aria-pressed="${kind==='metric'?v===metric:v===cmpBy}">${icon(p)}</button>`).join('')}<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span></div>`;
 let blobAt=null,morphTo=null;
-function morphBlob(){const row=$('.seg.icons');if(!row)return;
+function morphBlob(){
   if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
-  const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t'),on=row.querySelector(morphTo||'[aria-pressed=true]');if(!h||!on)return;
-  const cx=on.offsetLeft+on.offsetWidth/2-22,from=blobAt==null?cx:blobAt;blobAt=cx;
-  row.querySelectorAll('button').forEach(b=>b.classList.toggle('hot',b===on));
-  h.style.transform=t.style.transform=`translateX(${cx}px)`;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===cx)return;
-  h.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${cx}px)`}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
-  t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${cx}px)`}],{duration:560,delay:70,easing:'cubic-bezier(.5,0,.2,1)'})}
+  document.querySelectorAll('.seg.goo,.seg.icons').forEach(row=>{
+    const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t');if(!h||!t)return;
+    const on=(morphTo&&row.querySelector(morphTo))||row.querySelector('[aria-pressed=true]');if(!on)return;
+    const round=row.classList.contains('icons');
+    const w=round?44:on.offsetWidth,x=round?on.offsetLeft+on.offsetWidth/2-22:on.offsetLeft;
+    const from=row.blobAt==null?x:row.blobAt;row.blobAt=x;
+    row.querySelectorAll('button').forEach(b=>b.classList.toggle('hot',b===on));
+    h.style.width=t.style.width=w+'px';
+    h.style.transform=t.style.transform=`translateX(${x}px)`;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===x)return;
+    h.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${x}px)`}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
+    t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${x}px)`}],{duration:560,delay:70,easing:'cubic-bezier(.5,0,.2,1)'})})}
 const I={over:'<path d="M5 20l2-7M11 20l4-15M18 17l2-7"/>',acc:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',cmp:'<path d="M4 6h16M4 12h10M4 18h6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',add:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M12 6v7M12 17.5v.1"/>'};
 const P={facebook:['Facebook','Fb','#1667d9'],instagram:['Instagram','Ig','#c42a78'],youtube:['YouTube','Yt','#d3221c'],tiktok:['TikTok','Tt','#16181f'],linkedin:['LinkedIn','In','#0a61a8'],x:['X','X','#3c4257'],other:['Other','Ot','#6a4bc4']};
 const FA={facebook:'facebook-f',instagram:'instagram',youtube:'youtube',tiktok:'tiktok',linkedin:'linkedin-in',x:'x-twitter'};
@@ -309,7 +320,7 @@ overview(){
   const list=[...acc()].sort((a,b)=>(now(b,'f')||0)-(now(a,'f')||0));
   return`<header class="hero"><div class="drift"><i></i><i></i><i></i></div>
   <div class="top">${mark}<b>Folio</b><button class="icb tap" id="b-ref" aria-label="Refresh numbers">${icon(I.ref)}</button><button class="icb tap" data-do="add" aria-label="Add account">${icon(I.add)}</button></div>
-  ${list.length?`<p style="margin-top:24px;opacity:.9">Total ${M[metric].toLowerCase()}</p><div class="big num" id="big">${full(total(metric))}</div><p id="read" aria-live="polite" style="min-height:24px;font-weight:600">${readout()}</p>${chart()}${segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range')}`:
+  ${list.length?`<p style="margin-top:24px;opacity:.9">Total ${M[metric].toLowerCase()}</p><div class="big num" id="big">${full(total(metric))}</div><p id="read" aria-live="polite" style="min-height:24px;font-weight:600">${readout()}</p>${chart()}${gooSegs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range')}`:
   `<div style="padding:34px 0 20px;max-width:30ch"><h1 style="font-size:36px;font-weight:800">All your followers, one balance</h1></div>`}</header>
   <main>${tag()}${list.length?`<div class="trio">${Object.keys(M).map(k=>`<button class="tap" data-metric="${k}" aria-pressed="${k===metric}"><span class="soft small">${M[k]}</span><span class="num">${short(total(k))}</span></button>`).join('')}</div>
   <div class="head"><h2>Accounts</h2><button class="lnk" data-tab="accounts">View all</button></div><div class="list">${list.slice(0,4).map(row).join('')}</div>`:
@@ -318,7 +329,7 @@ accounts(){
   return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="icb on-light tap" data-do="add" aria-label="Add account" title="Add account">${icon(I.add)}</button></div><div class="list" id="alist">${alist()}</div></main>`},
 compare(){
   const v=acc().map(a=>({a,x:cmpBy==='total'?now(a,metric):gain([a],metric,range)})).sort((p,q)=>(q.x??-1e15)-(p.x??-1e15)),mx=Math.max(1,...v.map(o=>Math.abs(o.x||0)));
-  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${iconRow()}${cmpBy==='gain'?segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
+  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${iconRow()}${cmpBy==='gain'?gooSegs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
   <div style="margin-top:16px">${v.length?v.map(({a,x},i)=>`<div class="cmp"><div><b>${esc(a.name)}</b><span class="num" style="font-weight:700;font-size:18px">${x==null?'':cmpBy==='gain'?sign(x):full(x)}</span></div>${x==null?`<p class="soft small">${P[a.p][0]} has no ${M[metric].toLowerCase()} reading for this.</p>`:`<div class="trk"><i style="--i:${i};width:${Math.max(x?2:0,Math.abs(x)/mx*100)}%;background:${x<0?'var(--down)':a.p==='tiktok'?'light-dark(#16181f,#8f9ac4)':P[a.p][2]}"></i></div><p class="soft small">${P[a.p][0]}</p>`}</div>`).join(''):`<div class="empty"><h2>Nothing to compare yet</h2><p class="soft">Add two or more accounts to see them side by side.</p><button class="btn" data-do="add">Add account</button></div>`}</div></main>`},
 settings(){
   const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
@@ -449,7 +460,7 @@ function keypad(title,done,cancel){
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){if(d.tab!==tab){tab=d.tab;render();scrollTo(0,0)}}
-  else if(d.range){range=+d.range;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
+  else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
   else if(d.type)D.manual(d.type)});
