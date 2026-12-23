@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#244fec">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="fa/css/fontawesome.min.css"><link rel="stylesheet" href="fa/css/brands.min.css">
 <style>
 :root{color-scheme:light dark;--blue:#244fec;--deep:#1a3bc0;--bg:light-dark(#fff,#0a1024);--card:light-dark(#f2f5ff,#141c3a);--sheet:light-dark(#fff,#111831);--ink:light-dark(#0c1433,#eef1ff);--soft:light-dark(#535c7d,#a3acd0);--line:light-dark(#dfe4f7,#263058);--link:light-dark(#244fec,#93a9ff);--up:light-dark(#0b7a4b,#5fe0a4);--down:light-dark(#c0262d,#ff9296);--out:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -125,9 +126,10 @@ dialog::backdrop{background:#060b1f8c}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pick button{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;text-align:left}
 .body ol{margin:0;padding-left:22px;display:grid;gap:8px}.body h3{font-size:17px}
 .code{background:var(--card);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;font-weight:600}
+.pf .fa-brands{font-size:22px}.btn .fa-brands{font-size:20px;margin-right:10px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .btn{padding:0 8px}
 .mini{height:90px;display:flex;gap:4px;align-items:flex-end;transform:skewX(-13deg);margin:0 12px}.mini i{flex:1;background:var(--blue);border-radius:9px;min-height:4px}
-#toast{position:fixed;z-index:80;left:50%;bottom:calc(96px + var(--sb));translate:-50% 0;background:var(--ink);color:var(--bg);border:0;border-radius:16px;padding:8px 10px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .28s var(--out);margin:0;inset-inline-end:auto}
+#toast{position:fixed;z-index:80;top:auto;right:auto;left:50%;bottom:calc(96px + var(--sb));translate:-50% 0;background:var(--ink);color:var(--bg);border:0;border-radius:16px;padding:8px 10px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .28s var(--out);margin:0}
 #toast.on{opacity:1;transform:none;pointer-events:auto}#toast button{font-weight:700;min-height:40px;padding:0 10px;text-decoration:underline}
 #lock{position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .22s}
 #lock>*:not(.drift){position:relative}
@@ -140,7 +142,8 @@ dialog::backdrop{background:#060b1f8c}
 <input type="file" id="restore-file" accept="application/json,.json" hidden>
 
 <script>
-{
+/* Wrapped in a function so no name here (open, run, count) replaces the browser's own: Facebook login needs window.open */
+(()=>{
 /* ---------- helpers ---------- */
 const GRAPH='v26.0', KEY='folio.v1';
 const HOSTED=!window.claude&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
@@ -160,7 +163,10 @@ const bars='<span class="bars"><i></i><i></i><i></i></span>';
 const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I={over:'<path d="M5 20l2-7M11 20l4-15M18 17l2-7"/>',acc:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',cmp:'<path d="M4 6h16M4 12h10M4 18h6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',add:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M12 6v7M12 17.5v.1"/>'};
 const P={facebook:['Facebook','Fb','#1667d9'],instagram:['Instagram','Ig','#c42a78'],youtube:['YouTube','Yt','#d3221c'],tiktok:['TikTok','Tt','#16181f'],linkedin:['LinkedIn','In','#0a61a8'],x:['X','X','#3c4257'],other:['Other','Ot','#6a4bc4']};
-const badge=p=>`<span class="pf" style="background:${P[p][2]}">${P[p][1]}</span>`;
+const FA={facebook:'facebook-f',instagram:'instagram',youtube:'youtube',tiktok:'tiktok',linkedin:'linkedin-in',x:'x-twitter'};
+const logo=p=>`<i class="fa-brands fa-${FA[p]}" aria-hidden="true"></i>`;
+const badge=p=>`<span class="pf" style="background:${P[p][2]}">${FA[p]?logo(p):P[p][1]}</span>`;
+const FBGO=logo('facebook')+'Continue with Facebook';
 const M={f:'Followers',v:'Views',l:'Likes'};
 const mark='<svg class="mark" width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fff"/><g transform="matrix(1 0 -.23 1 11.5 0)" fill="#244fec"><rect x="22" y="46" width="15" height="31" rx="7.5"/><rect x="42" y="23" width="15" height="54" rx="7.5"/><rect x="62" y="32" width="15" height="33" rx="7.5"/></g></svg>';
 
@@ -279,7 +285,7 @@ overview(){
   `<div style="padding:34px 0 20px;max-width:30ch"><h1 style="font-size:36px;font-weight:800">All your followers, one balance</h1></div>`}</header>
   <main>${tag()}${list.length?`<div class="trio">${Object.keys(M).map(k=>`<button class="tap" data-metric="${k}" aria-pressed="${k===metric}"><span class="soft small">${M[k]}</span><span class="num">${short(total(k))}</span></button>`).join('')}</div>
   <div class="head"><h2>Accounts</h2><button class="lnk" data-tab="accounts">View all</button></div><div class="list">${list.slice(0,4).map(row).join('')}</div>`:
-  `<div class="empty"><h2>Connect Facebook</h2><p class="soft">Folio reads your Facebook Pages and the Instagram accounts linked to them.</p><button class="btn" data-do="add">Add account</button></div>`}</main>`},
+  `<div class="empty"><h2>Connect Facebook</h2><p class="soft">Folio reads your Facebook Pages and the Instagram accounts linked to them.</p><button class="btn" data-pick="facebook">${FBGO}</button></div>`}</main>`},
 accounts(){
   return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="btn" data-do="add">Add</button></div><div class="list" id="alist">${alist()}</div></main>`},
 compare(){
@@ -333,14 +339,14 @@ meta(){
   <label for="fb-id">Meta App ID<input class="fld" id="fb-id" inputmode="numeric" autocomplete="off" placeholder="The number in App settings, Basic" value="${esc(S.appId)}"></label>
   <label class="ck"><input type="checkbox" id="fb-ig" ${S.ig?'checked':''}>Include Instagram accounts linked to my Pages</label>
   <label class="ck"><input type="checkbox" id="fb-biz" ${S.biz?'checked':''}>My Page is in a Business portfolio</label>${errp}
-  ${btn('fb-go',S.appId?'Continue with Facebook':'Save App ID')}
+  ${btn('fb-go',S.appId?FBGO:'Save App ID')}
   <details><summary style="min-height:44px;font-weight:600;cursor:pointer">First time? Do this on developers.facebook.com</summary><ol>
   <li>Open your Folio app, then Facebook Login, then Settings. Turn on Login with the JavaScript SDK.</li>
   <li>Under Allowed Domains for the JavaScript SDK, add this:<div class="code" style="margin-top:6px">https://${esc(host)}/</div></li>
   <li>In Use cases, add these permissions: pages_show_list and pages_read_engagement, plus instagram_basic for Instagram. A Page in a Business portfolio also needs business_management.</li>
   <li>Leave the app in Development mode. As its admin you can log in without review.</li></ol></details>
   <p class="soft small">Folio reads Pages and Instagram business or creator accounts. Meta does not share numbers for personal profiles.</p>`,()=>{
-    const f=$('#fb-id'),b=$('#fb-go'),lab=()=>b.querySelector('.t').textContent=S.appId&&S.appId===f.value.trim()&&window.FB?'Continue with Facebook':S.appId===f.value.trim()&&S.appId?'Continue with Facebook':'Save App ID';
+    const f=$('#fb-id'),b=$('#fb-go'),lab=()=>b.querySelector('.t').innerHTML=S.appId&&S.appId===f.value.trim()?FBGO:'Save App ID';
     f.oninput=lab;$('#fb-ig').onchange=e=>{S.ig=e.target.checked;save()};$('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
     if(S.appId&&HOSTED)loadSDK(S.appId).catch(()=>{});
     b.onclick=()=>{SB.querySelector('.err').textContent='';const id=f.value.trim();
@@ -420,5 +426,5 @@ async function start(h){
 window.claude?.hot?.snapshot?.(()=>({tab,demo}));
 if(HOSTED){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const i=document.createElement('link');i.rel='icon';i.href='icons/icon-192.png';document.head.append(i);navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+})();
 </script></body></html>
