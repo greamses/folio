@@ -332,7 +332,7 @@ const leaveDemo=()=>{if(demo){demo=false;lastBig=null}};
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{throw Error('This browser blocked copying. Press and hold the text to copy it.')}};
 
 const D={
-add(){open('Add account',`<p class="soft">For now Folio connects Facebook only. Your Pages update by themselves.</p><div class="pick">${Object.entries(P).filter(([k])=>k==='facebook').map(([k,[n]])=>`<button class="tap" data-pick="${k}">${badge(k)}<span><b>${n}</b><br><span class="soft small">${k==='facebook'||k==='instagram'?'Log in':k==='youtube'?'Connect':'Type in'}</span></span></button>`).join('')}</div>`)},
+add(){open('Add account',`<p class="soft">For now Folio connects Facebook and YouTube. Your Pages and channel update by themselves.</p><div class="pick">${Object.entries(P).filter(([k])=>k==='facebook'||k==='youtube').map(([k,[n]])=>`<button class="tap" data-pick="${k}">${badge(k)}<span><b>${n}</b><br><span class="soft small">${k==='facebook'||k==='instagram'?'Log in':k==='youtube'?'Connect':'Type in'}</span></span></button>`).join('')}</div>`)},
 meta(){
   open('Connect Facebook',`<p>Log in on Facebook’s own window. Folio never sees your email or password.</p>
   <label class="ck"><input type="checkbox" id="fb-biz" ${S.biz?'checked':''}>My Page is in a Business portfolio</label>${errp}
