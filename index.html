@@ -97,7 +97,9 @@ main{max-width:1120px;margin:auto;padding:22px 20px}
 .pg{padding-top:calc(20px + var(--st))}.pg>h1{font-size:34px;font-weight:800;margin-bottom:18px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .trio button{background:var(--card);border-radius:20px;padding:15px 14px;text-align:left}
-.trio button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.trio button[aria-pressed=true] .soft{color:inherit;opacity:.8}
+.trio button{transition:background-color .35s var(--out),color .35s var(--out),transform .42s cubic-bezier(.34,1.56,.64,1),box-shadow .35s var(--out)}
+.trio button[aria-pressed=true]{background:var(--ink);color:var(--bg);transform:translateY(-3px) scale(1.03);box-shadow:0 12px 24px -12px #0a1a5a80}
+.trio button[aria-pressed=true] .soft{color:inherit;opacity:.8}
 .trio .num{font-size:clamp(20px,6vw,30px);font-weight:700;display:block}
 .head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 8px}
 .lnk{color:var(--link);font-weight:600;min-height:44px;padding:0 4px}
