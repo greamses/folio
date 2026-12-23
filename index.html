@@ -273,6 +273,7 @@ async function pullYT(ref,key=S.ytKey){
   const s=c.statistics;let l=null,lerr=null;
   try{l=0;const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
     const pl=await (await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${up}&maxResults=50&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
+    if(!pl.items&&pl.error?.errors?.[0]?.reason==='playlistNotFound')pl.items=[];
     if(!pl.items)throw Error(pl.error?.message||'no playlist');
     const ids=pl.items.map(i=>i.contentDetails.videoId).join(',');l=0;
     if(ids){const vd=await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
