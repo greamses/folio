@@ -168,8 +168,8 @@ const bars='<span class="bars"><i></i><i></i><i></i></span>';
 const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICO={followers:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',views:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',total:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',gain:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'};
 const iconRow=()=>`<div class="seg icons lt" role="group" aria-label="What to compare">${[['metric','f',M.f,ICO.followers],['metric','v',M.v,ICO.views],['metric','l',M.l,ICO.likes],['cmp','total','Total now',ICO.total],['cmp','gain','Gained',ICO.gain]].map(([kind,v,t,p])=>`<button data-${kind}="${v}" aria-label="${t}" title="${t}" aria-pressed="${kind==='metric'?v===metric:v===cmpBy}">${icon(p)}</button>`).join('')}<i class="blob" aria-hidden="true"></i></div>`;
-let blobAt=null;
-function morphBlob(){const row=$('.seg.icons');if(!row)return;const blob=row.querySelector('.blob'),on=row.querySelector('[aria-pressed=true]');if(!blob||!on)return;
+let blobAt=null,morphTo=null;
+function morphBlob(){const row=$('.seg.icons');if(!row)return;const blob=row.querySelector('.blob'),on=row.querySelector(morphTo||'[aria-pressed=true]');if(!blob||!on)return;
   const x=on.offsetLeft,w=on.offsetWidth,from=blobAt||{x,w};blobAt={x,w};
   blob.style.transform=`translateX(${x}px)`;blob.style.width=w+'px';
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||(from.x===x&&from.w===w))return;
@@ -434,7 +434,7 @@ function keypad(title,done,cancel){
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){if(d.tab!==tab){tab=d.tab;render();scrollTo(0,0)}}
-  else if(d.range){range=+d.range;render()}else if(d.metric){metric=d.metric;lastBig=null;render()}else if(d.cmp){cmpBy=d.cmp;render()}
+  else if(d.range){range=+d.range;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
   else if(d.type)D.manual(d.type)});
