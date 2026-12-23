@@ -124,6 +124,9 @@ main{max-width:1120px;margin:auto;padding:22px 20px}
 nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + var(--sb))}
 nav button{flex:1;max-width:150px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
 nav button[aria-current=page]{color:var(--link)}
+nav button{position:relative;z-index:1}
+nav .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
+nav .gl i{position:absolute;top:6px;bottom:6px;left:0;border-radius:18px;background:#2f5bf52e}
 nav .ico{transition:transform .2s var(--out)}nav [aria-current=page] .ico{transform:translateY(-1px) scale(1.08)}
 </style>
 <div id="app"></div>
@@ -186,9 +189,9 @@ const iconRow=()=>`<div class="seg icons lt" role="group" aria-label="What to co
 let blobAt=null,morphTo=null;
 function morphBlob(){
   if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
-  document.querySelectorAll('.seg.goo,.seg.icons').forEach(row=>{
+  document.querySelectorAll('.seg.goo,.seg.icons,#nav').forEach(row=>{
     const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t');if(!h||!t)return;
-    const on=(morphTo&&row.querySelector(morphTo))||row.querySelector('[aria-pressed=true]');if(!on)return;
+    const on=(morphTo&&row.querySelector(morphTo))||row.querySelector('[aria-pressed=true],[aria-current=page]');if(!on)return;
     const round=row.classList.contains('icons');
     const w=round?44:on.offsetWidth,x=round?on.offsetLeft+on.offsetWidth/2-22:on.offsetLeft;
     const from=row.blobAt==null?x:row.blobAt;row.blobAt=x;
@@ -349,7 +352,7 @@ let lastBig=null,swapping=false;
 function render(still){
   $('#app').innerHTML=V[tab]();document.body.classList.toggle('still',!!still);
   if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap')}
-  $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
+  $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('')+'<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span>';
   const b=$('#b-ref');if(b)b.onclick=()=>doRefresh(b);
   const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
   const big=$('#big'),t=total(metric);if(big&&t!=null&&lastBig!=null&&lastBig!==t)count(big,lastBig,t);if(big)lastBig=t;
@@ -467,7 +470,7 @@ function keypad(title,done,cancel){
 
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){if(d.tab!==tab){tab=d.tab;swapping=true;render();scrollTo(0,0)}}
+  if(d.tab){if(d.tab!==tab){tab=d.tab;swapping=true;morphTo=`[data-tab="${d.tab}"]`;render();scrollTo(0,0)}}
   else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
