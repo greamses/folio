@@ -65,6 +65,11 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 
 <style>
 #app{min-height:100%;padding-bottom:calc(92px + var(--sb))}
+#app.swap>*{animation:screenIn .48s var(--out) both}
+#app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:rise .5s var(--out) both}
+@keyframes screenIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app.swap>*,#app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:none}}
 .hero{position:relative;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;border-radius:0 0 32px 32px;overflow:hidden;padding:calc(14px + var(--st)) max(20px,calc(50vw - 540px)) 26px}
 .hero>*:not(.drift){position:relative}
 .top{display:flex;align-items:center;gap:10px}.top b{font:800 21px "Red Hat Display",sans-serif;flex:1}
@@ -340,9 +345,10 @@ settings(){
   <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 7</p></main>`}
 };
 const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.handle+P[a.p][0]).toLowerCase().includes(q));return l.length?l.map(row).join(''):`<p class="soft" style="padding:24px 0">${q?'No account matches that search.':'No accounts yet. Tap Add to start.'}</p>`};
-let lastBig=null;
+let lastBig=null,swapping=false;
 function render(still){
   $('#app').innerHTML=V[tab]();document.body.classList.toggle('still',!!still);
+  if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap')}
   $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
   const b=$('#b-ref');if(b)b.onclick=()=>doRefresh(b);
   const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
@@ -461,7 +467,7 @@ function keypad(title,done,cancel){
 
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){if(d.tab!==tab){tab=d.tab;render();scrollTo(0,0)}}
+  if(d.tab){if(d.tab!==tab){tab=d.tab;swapping=true;render();scrollTo(0,0)}}
   else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
