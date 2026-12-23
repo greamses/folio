@@ -75,6 +75,10 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;padding:0 10px;transition:background-color .2s,color .2s,transform .16s var(--out)}
 .seg button[aria-pressed=true]{background:#fff;color:#1a3bc0}
 .seg.lt{background:var(--card)}.seg.lt button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg.icons{padding:4px}.seg.icons button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;transition:color .25s,transform .16s var(--out)}
+.seg.icons button[aria-pressed=true]{background:transparent;color:#fff}
+.seg.icons svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg.icons .blob{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:11px;background:var(--blue);z-index:0;pointer-events:none}
 .chart{height:168px;display:flex;gap:clamp(2px,.8vw,8px);align-items:stretch;transform:skewX(-13deg);margin:18px 18px 6px;touch-action:pan-y;outline-offset:8px}
 .chart>span{flex:1;position:relative}
 .chart i{position:absolute;left:0;right:0;border-radius:99px;background:#ffffffb8;transform-origin:bottom;min-height:4px;animation:rise .5s var(--out) backwards;animation-delay:calc(var(--i)*12ms)}
@@ -161,6 +165,14 @@ const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const bars='<span class="bars"><i></i><i></i><i></i></span>';
 const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICO={followers:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',views:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',total:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',gain:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'};
+const iconRow=()=>`<div class="seg icons lt" role="group" aria-label="What to compare">${[['metric','f',M.f,ICO.followers],['metric','v',M.v,ICO.views],['metric','l',M.l,ICO.likes],['cmp','total','Total now',ICO.total],['cmp','gain','Gained',ICO.gain]].map(([kind,v,t,p])=>`<button data-${kind}="${v}" aria-label="${t}" title="${t}" aria-pressed="${kind==='metric'?v===metric:v===cmpBy}">${icon(p)}</button>`).join('')}<i class="blob" aria-hidden="true"></i></div>`;
+let blobAt=null;
+function morphBlob(){const row=$('.seg.icons');if(!row)return;const blob=row.querySelector('.blob'),on=row.querySelector('[aria-pressed=true]');if(!blob||!on)return;
+  const x=on.offsetLeft,w=on.offsetWidth,from=blobAt||{x,w};blobAt={x,w};
+  blob.style.transform=`translateX(${x}px)`;blob.style.width=w+'px';
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||(from.x===x&&from.w===w))return;
+  blob.animate([{transform:`translateX(${from.x}px)`,width:from.w+'px'},{transform:`translateX(${x}px) scaleX(1.14)`,width:w+'px',offset:.55},{transform:`translateX(${x}px)`,width:w+'px'}],{duration:480,easing:'cubic-bezier(.3,1.25,.5,1)'})}
 const I={over:'<path d="M5 20l2-7M11 20l4-15M18 17l2-7"/>',acc:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',cmp:'<path d="M4 6h16M4 12h10M4 18h6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',add:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M12 6v7M12 17.5v.1"/>'};
 const P={facebook:['Facebook','Fb','#1667d9'],instagram:['Instagram','Ig','#c42a78'],youtube:['YouTube','Yt','#d3221c'],tiktok:['TikTok','Tt','#16181f'],linkedin:['LinkedIn','In','#0a61a8'],x:['X','X','#3c4257'],other:['Other','Ot','#6a4bc4']};
 const FA={facebook:'facebook-f',instagram:'instagram',youtube:'youtube',tiktok:'tiktok',linkedin:'linkedin-in',x:'x-twitter'};
@@ -298,7 +310,7 @@ accounts(){
   return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="btn" data-do="add">Add</button></div><div class="list" id="alist">${alist()}</div></main>`},
 compare(){
   const v=acc().map(a=>({a,x:cmpBy==='total'?now(a,metric):gain([a],metric,range)})).sort((p,q)=>(q.x??-1e15)-(p.x??-1e15)),mx=Math.max(1,...v.map(o=>Math.abs(o.x||0)));
-  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${segs(Object.entries(M),metric,'metric',1)}${segs([['total','Total now'],['gain','Gained']],cmpBy,'cmp',1)}${cmpBy==='gain'?segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
+  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${iconRow()}${cmpBy==='gain'?segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
   <div style="margin-top:16px">${v.length?v.map(({a,x},i)=>`<div class="cmp"><div><b>${esc(a.name)}</b><span class="num" style="font-weight:700;font-size:18px">${x==null?'':cmpBy==='gain'?sign(x):full(x)}</span></div>${x==null?`<p class="soft small">${P[a.p][0]} has no ${M[metric].toLowerCase()} reading for this.</p>`:`<div class="trk"><i style="--i:${i};width:${Math.max(x?2:0,Math.abs(x)/mx*100)}%;background:${x<0?'var(--down)':a.p==='tiktok'?'light-dark(#16181f,#8f9ac4)':P[a.p][2]}"></i></div><p class="soft small">${P[a.p][0]}</p>`}</div>`).join(''):`<div class="empty"><h2>Nothing to compare yet</h2><p class="soft">Add two or more accounts to see them side by side.</p><button class="btn" data-do="add">Add account</button></div>`}</div></main>`},
 settings(){
   const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
@@ -315,6 +327,7 @@ function render(still){
   const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
   const big=$('#big'),t=total(metric);if(big&&t!=null&&lastBig!=null&&lastBig!==t)count(big,lastBig,t);if(big)lastBig=t;
   const c=$('#chart');if(c)scrub(c);
+  morphBlob();
 }
 function count(el,a,b){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/520),e=1-(1-k)**4;el.textContent=full(a+(b-a)*e);if(k<1&&el.isConnected)requestAnimationFrame(f)};el.textContent=full(a);requestAnimationFrame(f)}
 function scrub(c){let cur=-1;const k=[...c.children],show=i=>{if(i===cur)return;k[cur]?.classList.remove('on');cur=i;k[i]?.classList.add('on');const b=buckets[i],r=$('#read');if(!b){r.textContent=readout();return}const one=range!==90;r.textContent=`${one?nice(b.to):nice(b.from)+' to '+nice(b.to)}: ${b.v==null?'no reading':sign(b.v)}`};
