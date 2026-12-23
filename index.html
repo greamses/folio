@@ -254,9 +254,11 @@ async function pullYT(ref,key=S.ytKey){
   const s=c.statistics;let l=null;
   try{const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
     const pl=await (await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${up}&maxResults=50&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
-    const ids=(pl.items||[]).map(i=>i.contentDetails.videoId).join(',');
+    if(!pl.items)throw Error('no playlist');
+    const ids=pl.items.map(i=>i.contentDetails.videoId).join(',');l=0;
     if(ids){const vd=await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
-      l=(vd.items||[]).reduce((t,v)=>t+num(v.statistics?.likeCount||0),0)}}}catch{l=null}
+      if(!vd.items)throw Error('no videos');
+      l=vd.items.reduce((t,v)=>t+num(v.statistics?.likeCount||0),0)}}}catch{l=null}
   upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount),l});return 1}
 async function refresh(){
   if(demo){await wait(900);for(const a of demoAcc){const s=a.snaps.at(-1);s.f+=1+Math.floor(Math.random()*9);if(s.v!=null)s.v+=Math.floor(Math.random()*400);if(s.l!=null)s.l+=Math.floor(Math.random()*40)}return'Sample numbers updated'}
