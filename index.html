@@ -64,12 +64,10 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 <h1>Folio</h1><p>Opening your numbers</p></div>
 
 <style>
-#app{min-height:100%;padding-bottom:calc(92px + var(--sb))}
-#app.swap>*{animation:screenIn .48s var(--out) both}
-#app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:rise .5s var(--out) both}
-@keyframes screenIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#app.swap>*,#app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:none}}
+#app{min-height:100%;padding-bottom:calc(92px + var(--sb));overflow-x:clip}
+#app.swap>*{animation:screenIn .34s var(--out) both}
+@keyframes screenIn{from{opacity:.25;transform:translateX(var(--dx,16px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app.swap>*{animation:none}}
 .hero{position:relative;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;border-radius:0 0 32px 32px;overflow:hidden;padding:calc(14px + var(--st)) max(20px,calc(50vw - 540px)) 26px}
 .hero>*:not(.drift){position:relative}
 .top{display:flex;align-items:center;gap:10px}.top b{font:800 21px "Red Hat Display",sans-serif;flex:1}
@@ -81,17 +79,15 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;padding:0 10px;transition:background-color .2s,color .2s,transform .16s var(--out)}
 .seg button[aria-pressed=true]{background:#fff;color:#1a3bc0}
 .seg.lt{background:var(--card)}.seg.lt button[aria-pressed=true]{background:var(--blue);color:#fff}
-.seg.icons{padding:4px;border-radius:999px}.seg.icons button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;transition:color .25s,transform .16s var(--out)}
-.seg.icons button[aria-pressed=true]{background:transparent;color:inherit}
-.seg.icons button.hot{color:#fff}
+.seg.icons,.seg.goo{border-radius:999px}
+.seg.icons button,.seg.goo button,.seg.icons button[aria-pressed=true],.seg.goo button[aria-pressed=true]{background:none;color:inherit;transition:none}
+.seg.icons button,.seg.icons .ov span{display:flex;align-items:center;justify-content:center}
 .seg.icons svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.seg.icons .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
-.seg.icons .gl i{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--blue)}
-.seg.goo{position:relative;border-radius:999px}.seg.goo button{position:relative;z-index:1;transition:color .25s}
-.seg.goo button[aria-pressed=true]{background:transparent;color:inherit}.seg.goo button.hot{color:#fff}
-.seg.goo .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
-.seg.goo .gl i{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--pill,var(--blue))}
-.hero .seg.goo{--pill:#fff}.hero .seg.goo button.hot{color:var(--blue)}
+.gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none}
+.gl i{position:absolute;top:0;left:0;border-radius:999px;background:var(--pill,var(--blue))}
+.ov{position:absolute;inset:0;padding:inherit;display:flex;pointer-events:none;color:#fff;clip-path:inset(50%)}
+.ov span{flex:1;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.hero .seg.goo{--pill:#fff}.hero .ov{color:var(--blue)}
 .chart{height:168px;display:flex;gap:clamp(2px,.8vw,8px);align-items:stretch;transform:skewX(-13deg);margin:18px 18px 6px;touch-action:pan-y;outline-offset:8px}
 .chart>span{flex:1;position:relative}
 .chart i{position:absolute;left:0;right:0;border-radius:99px;background:#ffffffb8;transform-origin:bottom;min-height:4px;animation:rise .5s var(--out) backwards;animation-delay:calc(var(--i)*12ms)}
@@ -116,6 +112,7 @@ main{max-width:1120px;margin:auto;padding:22px 20px}
 .empty{background:var(--card);border-radius:28px;padding:34px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
 .empty p{max-width:42ch}
 .tag{background:light-dark(#fff3c4,#3b3210);color:light-dark(#5c4700,#ffe58a);border-radius:14px;padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:10px;margin-bottom:18px}.tag span{flex:1}.tag button{font-weight:600;text-decoration:underline;min-height:44px}
+#cmpRange:not(:empty){margin-top:10px}
 .cmp{padding:15px 0}.cmp div:first-child{display:flex;gap:10px;align-items:baseline}.cmp b{flex:1;font-weight:600}
 .trk{height:18px;background:var(--card);border-radius:9px;overflow:hidden;margin:8px 4px 6px;transform:skewX(-13deg)}
 .trk i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:fill .6s var(--out) backwards;animation-delay:calc(var(--i)*45ms)}
@@ -125,8 +122,7 @@ nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px
 nav button{flex:1;max-width:150px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
 nav button[aria-current=page]{color:var(--link)}
 nav button{position:relative;z-index:1}
-nav .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
-nav .gl i{position:absolute;top:6px;bottom:6px;left:0;border-radius:18px;background:#2f5bf52e}
+nav .gl{opacity:.16;z-index:0}
 nav .ico{transform:none}
 </style>
 <div id="app"></div>
@@ -184,32 +180,38 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const bars='<span class="bars"><i></i><i></i><i></i></span>';
 const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICO={followers:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',views:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',total:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',gain:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'};
-const gooSegs=(o,cur,k)=>`<div class="seg goo" role="group">${o.map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${v==cur}">${t}</button>`).join('')}<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span></div>`;
-const iconRow=()=>`<div class="seg icons lt" role="group" aria-label="What to compare">${[['metric','f',M.f,ICO.followers],['metric','v',M.v,ICO.views],['metric','l',M.l,ICO.likes],['cmp','total','Total now',ICO.total],['cmp','gain','Gained',ICO.gain]].map(([kind,v,t,p])=>`<button data-${kind}="${v}" aria-label="${t}" title="${t}" aria-pressed="${kind==='metric'?v===metric:v===cmpBy}">${icon(p)}</button>`).join('')}<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span></div>`;
-let blobAt=null,morphTo=null;
-function morphBlob(){
-  if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
+const GL='<span class="gl" aria-hidden="true"><i></i><i></i><i></i></span>';
+const segRow=(cls,label,o)=>`<div class="seg ${cls}" role="group" aria-label="${label}">${o.map(([k,v,t,on,p])=>`<button data-${k}="${v}" ${p?`aria-label="${t}" title="${t}" `:''}aria-pressed="${on}">${p?icon(p):t}</button>`).join('')}${GL}<span class="ov" aria-hidden="true">${o.map(([,,t,,p])=>`<span>${p?icon(p):t}</span>`).join('')}</span></div>`;
+const rangeRow=c=>segRow('goo '+c,'Days',[7,30,90].map(n=>['range',n,n+' days',n===range]));
+const iconRow=()=>segRow('icons lt','What to compare',[['metric','f',M.f,metric==='f',ICO.followers],['metric','v',M.v,metric==='v',ICO.views],['metric','l',M.l,metric==='l',ICO.likes],['cmp','total','Total now',cmpBy==='total',ICO.total],['cmp','gain','Gained',cmpBy==='gain',ICO.gain]]);
+/* Liquid selector: a quick head and a slow tail on springs, joined by a neck.
+   The .ov layer repeats the labels in the selected colour, clipped to the blob, so text is always readable. */
+let cmpAt='metric';
+const spot=row=>row.id==='nav'?`[data-tab="${tab}"]`:row.classList.contains('icons')?(cmpAt==='metric'?`[data-metric="${metric}"]`:`[data-cmp="${cmpBy}"]`):`[data-range="${range}"]`;
+const rr=(x,y,w,h)=>{const r=h/2;return`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`};
+function drawBlob(row){
+  const b=row.blob,[t,n,h]=row.querySelectorAll('.gl i'),gap=Math.abs(b.h-b.t),k=Math.min(1,gap/b.w),out=[];
+  const put=(el,c,w,ht)=>{el.style.width=w+'px';el.style.height=ht+'px';el.style.transform=`translate(${c-w/2}px,${b.y-ht/2}px)`;out.push(rr(c-w/2,b.y-ht/2,w,ht))};
+  const ts=1-.36*k,hs=1-.08*k,nh=b.ht*(.86-.4*k);
+  put(t,b.t,b.w*ts,b.ht*ts);put(h,b.h,b.w*hs,b.ht*hs);put(n,(b.h+b.t)/2,Math.max(gap,nh),nh);
+  const ov=row.querySelector('.ov');if(ov)ov.style.clipPath=`path("${out.join('')}")`}
+function morphBlob(snap){
+  if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
   document.querySelectorAll('.seg.goo,.seg.icons,#nav').forEach(row=>{
-    const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t');if(!h||!t)return;
-    const hit=morphTo?row.querySelector(morphTo):null;const on=hit||row.querySelector('[aria-pressed=true],[aria-current=page]');
-    if(!on){if(row.blobAt!=null){h.style.width=t.style.width=(row.blobW||0)+'px';h.style.transform=t.style.transform=`translateX(${row.blobAt}px)`}return}
-    const round=row.classList.contains('icons');
-    const w=round?44:on.offsetWidth,x=round?on.offsetLeft+on.offsetWidth/2-22:on.offsetLeft;
-    const from=row.blobAt==null?x:row.blobAt;row.blobAt=x;row.blobW=w;
-    row.querySelectorAll('button').forEach(b=>b.classList.toggle('hot',b===on));
-    h.style.width=t.style.width=w+'px';
-    h.style.transform=t.style.transform=`translateX(${x}px)`;
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===x)return;
-    h.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${x}px)`}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
-    t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${x}px)`}],{duration:560,delay:70,easing:'cubic-bezier(.5,0,.2,1)'});paintLabels(row,h)})}
-function paintLabels(row,h){
-  if(!row.classList.contains('seg'))return;
-  const end=performance.now()+760;
-  const step=()=>{
-    const br=h.getBoundingClientRect(),light=/255,\s*255,\s*255/.test(getComputedStyle(h).backgroundColor);
-    row.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect(),ov=Math.min(r.right,br.right)-Math.max(r.left,br.left);b.style.color=ov>r.width*.5?(light?'var(--blue)':'#fff'):''});
-    if(performance.now()<end)requestAnimationFrame(step);else row.querySelectorAll('button').forEach(b=>b.style.color='')};
-  step()}
+    const on=row.querySelector(spot(row));if(!on||!on.offsetWidth)return;
+    const b=row.blob||(row.blob={vh:0,vt:0}),x=on.offsetLeft+on.offsetWidth/2,fresh=b.to==null;
+    b.to=x;b.y=on.offsetTop+on.offsetHeight/2;b.w=row.classList.contains('icons')?44:on.offsetWidth;b.ht=row.classList.contains('icons')?44:on.offsetHeight;
+    if(fresh||snap===true||matchMedia('(prefers-reduced-motion:reduce)').matches){b.h=b.t=x;b.vh=b.vt=0;drawBlob(row);return}
+    if(b.run||(Math.abs(b.h-x)<.3&&Math.abs(b.t-x)<.3)){drawBlob(row);return}
+    b.run=true;let last=0;
+    const tick=now=>{
+      if(!row.isConnected){b.run=false;return}
+      let dt=last?Math.min(.034,(now-last)/1000):.016;last=now;
+      for(;dt>0;dt-=.004){const d=Math.min(dt,.004);b.vh+=((b.to-b.h)*430-b.vh*36)*d;b.h+=b.vh*d;b.vt+=((b.to-b.t)*170-b.vt*26)*d;b.t+=b.vt*d}
+      if(Math.abs(b.h-b.to)<.3&&Math.abs(b.t-b.to)<.3&&Math.abs(b.vh)+Math.abs(b.vt)<6){b.h=b.t=b.to;b.vh=b.vt=0;b.run=false}
+      drawBlob(row);if(b.run)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick)})}
+addEventListener('resize',()=>morphBlob(true));document.fonts?.ready.then(()=>morphBlob(true));
 const I={over:'<path d="M5 20l2-7M11 20l4-15M18 17l2-7"/>',acc:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',cmp:'<path d="M4 6h16M4 12h10M4 18h6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',add:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M12 6v7M12 17.5v.1"/>'};
 const P={facebook:['Facebook','Fb','#1667d9'],instagram:['Instagram','Ig','#c42a78'],youtube:['YouTube','Yt','#d3221c'],tiktok:['TikTok','Tt','#16181f'],linkedin:['LinkedIn','In','#0a61a8'],x:['X','X','#3c4257'],other:['Other','Ot','#6a4bc4']};
 const FA={facebook:'facebook-f',instagram:'instagram',youtube:'youtube',tiktok:'tiktok',linkedin:'linkedin-in',x:'x-twitter'};
@@ -334,12 +336,15 @@ function chart(){
   const hi=Math.max(0,...vs),lo=Math.min(0,...vs),sp=(hi-lo)||1,zero=-lo/sp*100;
   return`<div class="chart" id="chart" tabindex="0" role="img" aria-label="${M[metric]} gained over the last ${range} days, ${step===1?'day by day':'in five day steps'}">${buckets.map((b,i)=>{const h=b.v==null?0:Math.abs(b.v)/sp*100;return`<span><i class="${b.v==null?'non':b.v<0?'neg':''}" style="--i:${i};height:${h}%;${b.v<0?`top:${100-zero}%`:`bottom:${zero}%`}"></i></span>`}).join('')}</div>`}
 const readout=()=>{const g=gain(acc(),metric,range);return g==null?`Last ${range} days`:`${sign(g)} in the last ${range} days`};
+const cmpList=()=>{
+  const v=acc().map(a=>({a,x:cmpBy==='total'?now(a,metric):gain([a],metric,range)})).sort((p,q)=>(q.x??-1e15)-(p.x??-1e15)),mx=Math.max(1,...v.map(o=>Math.abs(o.x||0)));
+  return`${v.length?v.map(({a,x},i)=>`<div class="cmp"><div><b>${esc(a.name)}</b><span class="num" style="font-weight:700;font-size:18px">${x==null?'':cmpBy==='gain'?sign(x):full(x)}</span></div>${x==null?`<p class="soft small">${P[a.p][0]} has no ${M[metric].toLowerCase()} reading for this.</p>`:`<div class="trk"><i style="--i:${i};width:${Math.max(x?2:0,Math.abs(x)/mx*100)}%;background:${x<0?'var(--down)':a.p==='tiktok'?'light-dark(#16181f,#8f9ac4)':P[a.p][2]}"></i></div><p class="soft small">${P[a.p][0]}</p>`}</div>`).join(''):`<div class="empty"><h2>Nothing to compare yet</h2><p class="soft">Add two or more accounts to see them side by side.</p><button class="btn" data-do="add">Add account</button></div>`}`};
 const V={
 overview(){
   const list=[...acc()].sort((a,b)=>(now(b,'f')||0)-(now(a,'f')||0));
   return`<header class="hero"><div class="drift"><i></i><i></i><i></i></div>
   <div class="top">${mark}<b>Folio</b><button class="icb tap" id="b-ref" aria-label="Refresh numbers">${icon(I.ref)}</button><button class="icb tap" data-do="add" aria-label="Add account">${icon(I.add)}</button></div>
-  ${list.length?`<p style="margin-top:24px;opacity:.9">Total ${M[metric].toLowerCase()}</p><div class="big num" id="big">${full(total(metric))}</div><p id="read" aria-live="polite" style="min-height:24px;font-weight:600">${readout()}</p>${chart()}${gooSegs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range')}`:
+  ${list.length?`<p style="margin-top:24px;opacity:.9">Total ${M[metric].toLowerCase()}</p><div class="big num" id="big">${full(total(metric))}</div><p id="read" aria-live="polite" style="min-height:24px;font-weight:600">${readout()}</p>${chart()}${rangeRow('')}`:
   `<div style="padding:34px 0 20px;max-width:30ch"><h1 style="font-size:36px;font-weight:800">All your followers, one balance</h1></div>`}</header>
   <main>${tag()}${list.length?`<div class="trio">${Object.keys(M).map(k=>`<button class="tap" data-metric="${k}" aria-pressed="${k===metric}"><span class="soft small">${M[k]}</span><span class="num">${short(total(k))}</span></button>`).join('')}</div>
   <div class="head"><h2>Accounts</h2><button class="lnk" data-tab="accounts">View all</button></div><div class="list">${list.slice(0,4).map(row).join('')}</div>`:
@@ -347,28 +352,27 @@ overview(){
 accounts(){
   return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="icb on-light tap" data-do="add" aria-label="Add account" title="Add account">${icon(I.add)}</button></div><div class="list" id="alist">${alist()}</div></main>`},
 compare(){
-  const v=acc().map(a=>({a,x:cmpBy==='total'?now(a,metric):gain([a],metric,range)})).sort((p,q)=>(q.x??-1e15)-(p.x??-1e15)),mx=Math.max(1,...v.map(o=>Math.abs(o.x||0)));
-  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${iconRow()}${cmpBy==='gain'?gooSegs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
-  <div id="cmpList" style="margin-top:16px">${v.length?v.map(({a,x},i)=>`<div class="cmp"><div><b>${esc(a.name)}</b><span class="num" style="font-weight:700;font-size:18px">${x==null?'':cmpBy==='gain'?sign(x):full(x)}</span></div>${x==null?`<p class="soft small">${P[a.p][0]} has no ${M[metric].toLowerCase()} reading for this.</p>`:`<div class="trk"><i style="--i:${i};width:${Math.max(x?2:0,Math.abs(x)/mx*100)}%;background:${x<0?'var(--down)':a.p==='tiktok'?'light-dark(#16181f,#8f9ac4)':P[a.p][2]}"></i></div><p class="soft small">${P[a.p][0]}</p>`}</div>`).join(''):`<div class="empty"><h2>Nothing to compare yet</h2><p class="soft">Add two or more accounts to see them side by side.</p><button class="btn" data-do="add">Add account</button></div>`}</div></main>`},
+  return`<main class="pg"><h1>Compare</h1>${tag()}${iconRow()}<div id="cmpRange">${cmpBy==='gain'?rangeRow('lt'):''}</div><div id="cmpList" style="margin-top:16px">${cmpList()}</div></main>`},
 settings(){
   const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
   return`<main class="pg"><h1>Settings</h1>${tag()}<div class="list">
   ${r('lock','App lock',S.bio?'On. Folio asks for your fingerprint or face':S.pin?'On. Folio asks for your PIN':'Off')}${r('backup','Save backup','Keep a copy of your accounts and history')}${r('restore','Restore','Bring back a saved backup')}${r('how','How updates work','What refreshes by itself and what you type')}${r('source','Source and privacy','Where numbers come from and where they stay')}</div>
-  <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 7</p></main>`}
+  <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 8</p></main>`}
 };
 const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.handle+P[a.p][0]).toLowerCase().includes(q));return l.length?l.map(row).join(''):`<p class="soft" style="padding:24px 0">${q?'No account matches that search.':'No accounts yet. Tap Add to start.'}</p>`};
-let lastBig=null,swapping=false;
+let lastBig=null,swapping=false,swapT=0;
 function render(still){
   $('#app').innerHTML=V[tab]();document.body.classList.toggle('still',!!still);
-  if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');setTimeout(()=>a.classList.remove('swap'),800)}
-  $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('')+'<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span>';
+  if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');clearTimeout(swapT);swapT=setTimeout(()=>a.classList.remove('swap'),420)}
+  const nv=$('#nav');if(!nv.firstChild)nv.innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}">${icon(i)}${t}</button>`).join('')+GL;
+  nv.querySelectorAll('button').forEach(x=>x.dataset.tab===tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   const b=$('#b-ref');if(b)b.onclick=()=>doRefresh(b);
   const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
   const big=$('#big'),t=total(metric);if(big&&t!=null&&lastBig!=null&&lastBig!==t)count(big,lastBig,t);if(big)lastBig=t;
   const c=$('#chart');if(c)scrub(c);
   morphBlob();
 }
-function count(el,a,b){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/520),e=1-(1-k)**4;el.textContent=full(a+(b-a)*e);if(k<1&&el.isConnected)requestAnimationFrame(f)};el.textContent=full(a);requestAnimationFrame(f)}
+function count(el,a,b){el.textContent=full(b);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const id=el.run=(el.run||0)+1,t0=performance.now();const f=t=>{if(el.run!==id||!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/520)),e=1-(1-k)**4;el.textContent=full(Math.round(a+(b-a)*e));if(k<1)requestAnimationFrame(f)};el.textContent=full(a);requestAnimationFrame(f)}
 function scrub(c){let cur=-1;const k=[...c.children],show=i=>{if(i===cur)return;k[cur]?.classList.remove('on');cur=i;k[i]?.classList.add('on');const b=buckets[i],r=$('#read');if(!b){r.textContent=readout();return}const one=range!==90;r.textContent=`${one?nice(b.to):nice(b.from)+' to '+nice(b.to)}: ${b.v==null?'no reading':sign(b.v)}`};
   const pt=e=>{const r=c.getBoundingClientRect();show(Math.max(0,Math.min(k.length-1,Math.floor((e.clientX-r.left)/r.width*k.length))))};
   c.onpointerdown=pt;c.onpointermove=pt;c.onpointerleave=()=>show(-1);c.onblur=()=>show(-1);
@@ -479,10 +483,14 @@ function keypad(title,done,cancel){
 
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){if(d.tab!==tab){tab=d.tab;swapping=true;morphTo=`[data-tab="${d.tab}"]`;render();scrollTo(0,0)}}
-  else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;if(tab==='overview'&&$('#chart')&&$('#read')){const row=b.closest('.seg');row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));morphBlob();$('#chart').outerHTML=chart();scrub($('#chart'));$('#read').textContent=readout()}else if(tab==='compare'&&$('#cmpList')){const row=b.closest('.seg');row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));morphBlob();$('#cmpList').replaceWith(new DOMParser().parseFromString(V.compare(),'text/html').getElementById('cmpList'))}else render()}
-  else if(d.metric){if(tab==='overview'&&$('#big')&&$('#chart')&&metric!==d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;const trio=b.closest('.trio');trio.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const fade=el=>el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});const big=$('#big'),lbl=big.previousElementSibling;lbl.textContent=`Total ${M[metric].toLowerCase()}`;big.textContent=full(total(metric));fade(lbl);fade(big);$('#read').textContent=readout();$('#chart').outerHTML=chart();const nc=$('#chart');fade(nc);scrub(nc)}else{metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}}
-  else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
+  if(d.tab){if(d.tab!==tab){const o=['overview','accounts','compare','settings'];$('#app').style.setProperty('--dx',o.indexOf(d.tab)>o.indexOf(tab)?'16px':'-16px');tab=d.tab;swapping=true;render();scrollTo(0,0)}}
+  else if(d.range||d.metric||d.cmp){
+    if(d.range)range=+d.range;if(d.metric){metric=d.metric;cmpAt='metric'}if(d.cmp){cmpBy=d.cmp;cmpAt='cmp'}
+    document.querySelectorAll('#app [data-range],#app [data-metric],#app [data-cmp]').forEach(x=>{const q=x.dataset;x.setAttribute('aria-pressed',String(q.range?+q.range===range:q.metric?q.metric===metric:q.cmp===cmpBy))});
+    if(tab==='compare'){const r=$('#cmpRange');if(cmpBy!=='gain')r.innerHTML='';else if(!r.firstChild)r.innerHTML=rangeRow('lt');$('#cmpList').innerHTML=cmpList()}
+    else{if(d.metric){const big=$('#big'),l=big.previousElementSibling,n=total(metric);l.textContent=`Total ${M[metric].toLowerCase()}`;if(n!=null&&lastBig!=null&&lastBig!==n)count(big,lastBig,n);else{big.run=(big.run||0)+1;big.textContent=full(n)}lastBig=n}
+      $('#read').textContent=readout();const old=$('#chart')||document.querySelector('.none');if(old)old.outerHTML=chart();const c=$('#chart');if(c)scrub(c)}
+    morphBlob()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
   else if(d.type)D.manual(d.type)});
