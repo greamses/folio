@@ -68,7 +68,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 #app.swap>*{animation:screenIn .48s var(--out) both}
 #app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:rise .5s var(--out) both}
 @keyframes screenIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#app.swap>*,#app.swap>header>*,#app.swap>main>.trio,#app.swap>main>.list{animation:none}}
 .hero{position:relative;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;border-radius:0 0 32px 32px;overflow:hidden;padding:calc(14px + var(--st)) max(20px,calc(50vw - 540px)) 26px}
 .hero>*:not(.drift){position:relative}
