@@ -471,7 +471,7 @@ function keypad(title,done,cancel){
 /* ---------- taps ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){if(d.tab!==tab){tab=d.tab;swapping=true;morphTo=`[data-tab="${d.tab}"]`;render();scrollTo(0,0)}}
-  else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
+  else if(d.range){range=+d.range;morphTo=`[data-range="${d.range}"]`;if(tab==='overview'&&$('#chart')&&$('#read')){const row=b.closest('.seg');row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));morphBlob();$('#chart').outerHTML=chart();scrub($('#chart'));$('#read').textContent=readout()}else render()}else if(d.metric){metric=d.metric;lastBig=null;morphTo=`[data-metric="${d.metric}"]`;render()}else if(d.cmp){cmpBy=d.cmp;morphTo=`[data-cmp="${d.cmp}"]`;render()}
   else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
   else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
   else if(d.type)D.manual(d.type)});
