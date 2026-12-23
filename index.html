@@ -252,7 +252,7 @@ async function pullYT(ref,key=S.ytKey){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error('YouTube said: '+(j.error?.message||'request refused').replace(/<[^>]*>/g,''));
   const c=j.items?.[0];if(!c)throw Error('No channel found with that handle. Check the spelling.');
   const s=c.statistics;let l=null;
-  try{const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
+  try{l=0;const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
     const pl=await (await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${up}&maxResults=50&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
     if(!pl.items)throw Error('no playlist');
     const ids=pl.items.map(i=>i.contentDetails.videoId).join(',');l=0;
