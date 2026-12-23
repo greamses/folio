@@ -191,10 +191,11 @@ function morphBlob(){
   if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
   document.querySelectorAll('.seg.goo,.seg.icons,#nav').forEach(row=>{
     const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t');if(!h||!t)return;
-    const on=(morphTo&&row.querySelector(morphTo))||row.querySelector('[aria-pressed=true],[aria-current=page]');if(!on)return;
+    const hit=morphTo?row.querySelector(morphTo):null;const on=hit||(morphTo?null:row.querySelector('[aria-pressed=true],[aria-current=page]'));
+    if(!on){if(row.blobAt!=null){h.style.width=t.style.width=(row.blobW||0)+'px';h.style.transform=t.style.transform=`translateX(${row.blobAt}px)`}return}
     const round=row.classList.contains('icons');
     const w=round?44:on.offsetWidth,x=round?on.offsetLeft+on.offsetWidth/2-22:on.offsetLeft;
-    const from=row.blobAt==null?x:row.blobAt;row.blobAt=x;
+    const from=row.blobAt==null?x:row.blobAt;row.blobAt=x;row.blobW=w;
     row.querySelectorAll('button').forEach(b=>b.classList.toggle('hot',b===on));
     h.style.width=t.style.width=w+'px';
     h.style.transform=t.style.transform=`translateX(${x}px)`;
