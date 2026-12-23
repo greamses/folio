@@ -296,7 +296,7 @@ settings(){
   const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
   return`<main class="pg"><h1>Settings</h1>${tag()}<div class="list">
   ${r('lock','App lock',S.pin?'On. Folio asks for your PIN':'Off')}${r('backup','Save backup','Keep a copy of your accounts and history')}${r('restore','Restore','Bring back a saved backup')}${r('how','How updates work','What refreshes by itself and what you type')}${r('source','Source and privacy','Where numbers come from and where they stay')}</div>
-  <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 6</p></main>`}
+  <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 7</p></main>`}
 };
 const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.handle+P[a.p][0]).toLowerCase().includes(q));return l.length?l.map(row).join(''):`<p class="soft" style="padding:24px 0">${q?'No account matches that search.':'No accounts yet. Tap Add to start.'}</p>`};
 let lastBig=null;
@@ -415,7 +415,7 @@ async function start(h){
   if(HOSTED&&S.appId)loadSDK(S.appId).catch(()=>{});
   await wait(h?.tab?0:900);const s=$('#splash');s.classList.add('go');setTimeout(()=>s.remove(),450);if(!locked)auto()}
 window.claude?.hot?.snapshot?.(()=>({tab,demo}));
-if(HOSTED){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const i=document.createElement('link');i.rel='icon';i.href='icons/icon-192.png';document.head.append(i);navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+if(HOSTED){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const i=document.createElement('link');i.rel='icon';i.href='icons/icon-192.png';document.head.append(i);navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(r=>r.unregister())).catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
 </script></body></html>
