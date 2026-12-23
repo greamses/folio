@@ -251,15 +251,15 @@ async function pullYT(ref,key=S.ytKey){
   let r;try{r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&${by}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})}catch{throw Error('YouTube could not be reached. Check your connection.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error('YouTube said: '+(j.error?.message||'request refused').replace(/<[^>]*>/g,''));
   const c=j.items?.[0];if(!c)throw Error('No channel found with that handle. Check the spelling.');
-  const s=c.statistics;let l=null;
+  const s=c.statistics;let l=null,lerr=null;
   try{l=0;const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
     const pl=await (await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${up}&maxResults=50&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
-    if(!pl.items)throw Error('no playlist');
+    if(!pl.items)throw Error(pl.error?.message||'no playlist');
     const ids=pl.items.map(i=>i.contentDetails.videoId).join(',');l=0;
     if(ids){const vd=await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
-      if(!vd.items)throw Error('no videos');
-      l=vd.items.reduce((t,v)=>t+num(v.statistics?.likeCount||0),0)}}}catch{l=null}
-  upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount),l});return 1}
+      if(!vd.items)throw Error(vd.error?.message||'no videos');
+      l=vd.items.reduce((t,v)=>t+num(v.statistics?.likeCount||0),0)}}}catch(e){l=null;lerr=(e&&e.message)||'unknown error'}
+  upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount),l});const ya=S.accounts.find(a=>a.src==='yt'&&a.ref===c.id);if(ya)ya.lerr=lerr;return 1}
 async function refresh(){
   if(demo){await wait(900);for(const a of demoAcc){const s=a.snaps.at(-1);s.f+=1+Math.floor(Math.random()*9);if(s.v!=null)s.v+=Math.floor(Math.random()*400);if(s.l!=null)s.l+=Math.floor(Math.random()*40)}return'Sample numbers updated'}
   if(!navigator.onLine)throw Error('You are offline. Your last numbers are still here.');
@@ -367,7 +367,7 @@ detail(id){const a=acc().find(a=>a.id===id);if(!a)return;const h=a.snaps.filter(
   open(a.name,`<div style="display:flex;gap:14px;align-items:center">${badge(a.p)}<div><div class="num" style="font-size:36px;font-weight:800">${full(now(a,'f'))}</div><span class="soft">followers${a.handle?', @'+esc(a.handle):''}</span></div></div>
   <div class="mini" role="img" aria-label="Follower totals, last ${h.length} readings">${h.map(s=>`<i style="height:${s.f/mx*100}%"></i>`).join('')}</div>
   <div class="trio">${[7,30,90].map(d=>{const g=gain([a],'f',d);return`<div><span class="soft small">${d} days</span><br><b class="num ${cls(g)}" style="font-size:20px">${g==null?'–':sign(g)}</b></div>`}).join('')}</div>
-  <p class="soft small">${{fb:'Likes here are Page likes. Facebook does not share total views this way.',ig:'Likes are added up from your latest 50 posts.',yt:'YouTube rounds subscriber counts to three digits.',manual:'You type these numbers in. Update them any day to build the chart.'}[a.src]}${now(a,'v')!=null?` Views: ${full(now(a,'v'))}.`:''}${now(a,'l')!=null?` Likes: ${full(now(a,'l'))}.`:''}</p>
+  <p class="soft small">${{fb:'Likes here are Page likes. Facebook does not share total views this way.',ig:'Likes are added up from your latest 50 posts.',yt:'YouTube rounds subscriber counts to three digits.',manual:'You type these numbers in. Update them any day to build the chart.'}[a.src]}${now(a,'v')!=null?` Views: ${full(now(a,'v'))}.`:''}${now(a,'l')!=null?` Likes: ${full(now(a,'l'))}.`:''}${a.lerr?` YouTube did not send likes: ${esc(a.lerr)}.`:''}</p>
   <div class="duo">${a.src==='manual'?btn('d-up','Update numbers'):btn('d-ref','Refresh')}${btn('d-del','Remove','bad')}</div>`,()=>{
     const u=$('#d-up'),r=$('#d-ref');if(u)u.onclick=()=>D.manual(a.p,a);if(r)r.onclick=()=>run(r,refresh,finish);
     $('#d-del').onclick=()=>{const l=acc(),i=l.indexOf(a);if(i<0)return;l.splice(i,1);save();close();render();toast(a.name+' removed','Undo',()=>{l.splice(i,0,a);save();render()})}})},
