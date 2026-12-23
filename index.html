@@ -175,7 +175,7 @@ const blank=()=>({accounts:[],appId:'1495268938599218',ytKey:'',ig:true,biz:fals
 let S=blank();
 const clean=a=>({id:String(a.id||uid()),p:P[a.p]?a.p:'other',name:String(a.name||'Account').slice(0,80),handle:String(a.handle||'').slice(0,80),src:['fb','ig','yt'].includes(a.src)?a.src:'manual',ref:String(a.ref||''),
   snaps:(Array.isArray(a.snaps)?a.snaps:[]).filter(s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.d)).map(s=>({d:s.d,...Object.fromEntries(['f','v','l'].map(k=>[k,Number.isFinite(s[k])&&s[k]>=0?s[k]:null]))})).sort((a,b)=>a.d<b.d?-1:1)});
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S={...blank(),...j,accounts:(j.accounts||[]).map(clean)}}catch{}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S={...blank(),...j,appId:blank().appId,accounts:(j.accounts||[]).map(clean)}}catch{}
 let saveWarned=false;
 const save=()=>{if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!saveWarned){saveWarned=true;toast('This browser is blocking storage, so changes will be lost when you close Folio.')}}};
 const sample=()=>{const mk=(p,name,handle,f,g,v,l,seed)=>{const snaps=[];let F=f,V=v,L=l,r=seed;for(let i=0;i<=91;i++){snaps.unshift({d:ago(i),f:Math.round(F),v:v==null?null:Math.round(V),l:l==null?null:Math.round(L)});r=(r*16807)%2147483647;const k=r/2147483647;F-=g*(k*2.2-.25);if(v!=null)V-=g*30*(.4+k);if(l!=null)L-=g*4*(.4+k)}return{id:'s'+seed,p,name,handle,src:'manual',ref:'',snaps}};
@@ -334,26 +334,18 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{throw Erro
 const D={
 add(){open('Add account',`<p class="soft">For now Folio connects Facebook only. Your Pages update by themselves.</p><div class="pick">${Object.entries(P).filter(([k])=>k==='facebook').map(([k,[n]])=>`<button class="tap" data-pick="${k}">${badge(k)}<span><b>${n}</b><br><span class="soft small">${k==='facebook'||k==='instagram'?'Log in':k==='youtube'?'Connect':'Type in'}</span></span></button>`).join('')}</div>`)},
 meta(){
-  const host=HOSTED?location.hostname:'your-project.web.app';
   open('Connect Facebook',`<p>Log in on Facebook’s own window. Folio never sees your email or password.</p>
-  <label for="fb-id">Meta App ID<input class="fld" id="fb-id" inputmode="numeric" autocomplete="off" placeholder="The number in App settings, Basic" value="${esc(S.appId)}"></label>
   <label class="ck"><input type="checkbox" id="fb-ig" ${S.ig?'checked':''}>Include Instagram accounts linked to my Pages</label>
   <label class="ck"><input type="checkbox" id="fb-biz" ${S.biz?'checked':''}>My Page is in a Business portfolio</label>${errp}
-  ${btn('fb-go',S.appId?FBGO:'Save App ID')}
-  <details><summary style="min-height:44px;font-weight:600;cursor:pointer">First time? Do this on developers.facebook.com</summary><ol>
-  <li>Open your Folio app, then Facebook Login, then Settings. Turn on Login with the JavaScript SDK.</li>
-  <li>Under Allowed Domains for the JavaScript SDK, add this:<div class="code" style="margin-top:6px">https://${esc(host)}/</div></li>
-  <li>In Use cases, add these permissions: pages_show_list and pages_read_engagement, plus instagram_basic for Instagram. A Page in a Business portfolio also needs business_management.</li>
-  <li>Leave the app in Development mode. As its admin you can log in without review.</li></ol></details>
+  ${btn('fb-go',FBGO)}
   <p class="soft small">Folio reads Pages and Instagram business or creator accounts. Meta does not share numbers for personal profiles.</p>`,()=>{
-    const f=$('#fb-id'),b=$('#fb-go'),lab=()=>b.querySelector('.t').innerHTML=S.appId&&S.appId===f.value.trim()?FBGO:'Save App ID';
-    f.oninput=lab;$('#fb-ig').onchange=e=>{S.ig=e.target.checked;save()};$('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
-    if(S.appId&&HOSTED)loadSDK(S.appId).catch(()=>{});
-    b.onclick=()=>{SB.querySelector('.err').textContent='';const id=f.value.trim();
-      if(!/^\d{8,20}$/.test(id)){f.setAttribute('aria-invalid','true');return run(b,async()=>{throw Error('An App ID is numbers only, about 15 or 16 digits.')})}
-      f.removeAttribute('aria-invalid');
-      if(id!==S.appId||!HOSTED||!window.FB)return run(b,async()=>{await loadSDK(id);S.appId=id;const d=demo;demo=false;save();demo=d},()=>lab());
-      /* the login window must open straight from the tap, so nothing waits before it */
+    const b=$('#fb-go'),er=SB.querySelector('.err');
+    $('#fb-ig').onchange=e=>{S.ig=e.target.checked;save()};$('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
+    /* Facebook's window must open straight from the tap, so its script loads first and the button waits for it */
+    const ready=()=>{b.disabled=true;b.querySelector('.t').textContent='Getting Facebook ready';
+      return loadSDK(S.appId).then(()=>{er.textContent='';b.querySelector('.t').innerHTML=FBGO},e=>{er.textContent=e.message;b.querySelector('.t').textContent='Try again'}).finally(()=>b.disabled=false)};
+    if(!window.FB)ready();
+    b.onclick=()=>{if(!window.FB)return ready();er.textContent='';
       run(b,async()=>{await login();const n=await pullMeta();leaveDemo();S.last=Date.now();save();return n},n=>finish(`${n} ${n===1?'account':'accounts'} connected`))}})},
 youtube(){open('Connect YouTube',`<label for="yt-h">Channel handle<input class="fld" id="yt-h" autocomplete="off" autocapitalize="off" placeholder="@yourchannel"></label><label for="yt-key">YouTube API key<input class="fld" id="yt-key" autocomplete="off" value="${esc(S.ytKey)}"></label>${errp}${btn('yt-go','Connect channel')}<button class="lnk" data-type="youtube">Type the numbers in instead</button><p class="soft small">The key is free from console.cloud.google.com: turn on YouTube Data API v3, create an API key, and restrict it to Folio’s web address.</p>`,()=>{
   $('#yt-go').onclick=e=>{SB.querySelector('.err').textContent='';run(e.currentTarget,async()=>{const h=$('#yt-h').value.trim().replace(/^.*youtube\.com\//,''),k=$('#yt-key').value.trim();if(!h)throw Error('Enter your channel handle.');if(!k)throw Error('Enter your API key.');await pullYT(h,k);S.ytKey=k;leaveDemo();S.last=Date.now();save()},()=>finish('YouTube connected'))}})},
@@ -378,7 +370,7 @@ backup(){const data=JSON.stringify({folio:1,saved:new Date().toISOString(),accou
     $('#bk-cp').onclick=e=>run(e.currentTarget,()=>copy(data));const d=$('#bk-dl');if(d)d.onclick=()=>run(d,async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=`folio-backup-${dkey(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})})},
 restore(){open('Restore',`<p>${S.accounts.length?`This replaces the ${S.accounts.length} ${S.accounts.length===1?'account':'accounts'} in Folio now. You can undo it straight after.`:'Choose a backup file, or paste the backup text.'}</p>${btn('rs-f','Choose backup file','alt')}<label for="rs-t">Or paste backup text<textarea class="fld" id="rs-t" rows="4"></textarea></label>${errp}${btn('rs-go','Restore')}`,()=>{
   const file=$('#restore-file');$('#rs-f').onclick=()=>{file.value='';file.click()};file.onchange=async()=>{const f=file.files[0],box=$('#rs-t');if(f&&box){box.value=await f.text();toast('File loaded. Tap Restore.')}};
-  $('#rs-go').onclick=e=>{SB.querySelector('.err').textContent='';const old=S.accounts;run(e.currentTarget,async()=>{let j;try{j=JSON.parse($('#rs-t').value)}catch{}if(!j||j.folio!==1||!Array.isArray(j.accounts))throw Error('That is not a Folio backup.');leaveDemo();S.accounts=j.accounts.map(clean);if(/^\d+$/.test(j.appId||''))S.appId=S.appId||j.appId;save()},()=>{close();render();toast(`${S.accounts.length} restored`,'Undo',()=>{S.accounts=old;save();render()})})}})},
+  $('#rs-go').onclick=e=>{SB.querySelector('.err').textContent='';const old=S.accounts;run(e.currentTarget,async()=>{let j;try{j=JSON.parse($('#rs-t').value)}catch{}if(!j||j.folio!==1||!Array.isArray(j.accounts))throw Error('That is not a Folio backup.');leaveDemo();S.accounts=j.accounts.map(clean);save()},()=>{close();render();toast(`${S.accounts.length} restored`,'Undo',()=>{S.accounts=old;save();render()})})}})},
 how(){open('How updates work',`<h3>Refreshes by itself</h3><p>Facebook Pages, linked Instagram accounts and YouTube. Folio checks when you open it, if the last check was over 30 minutes ago, or when you tap refresh.</p><h3>You type in</h3><p>TikTok, LinkedIn, X and anything else. Open the account and tap Update numbers.</p><h3>History</h3><p>Folio keeps one reading a day, on the days you open it. Platforms do not hand over past totals, so charts grow from the day you add an account.</p>`)},
 source(){open('Source and privacy',`<h3>Where numbers come from</h3><p>Meta’s Graph API and the YouTube Data API, the official sources, or you.</p><h3>Where they stay</h3><p>In this browser on this device. Folio has no server and sends your numbers nowhere. Clearing browser data erases them, so save a backup.</p><h3>Your login</h3><p>You sign in on Facebook’s window. Folio gets read access that you can remove any time in Facebook under Apps and websites.</p>${btn('wipe','Erase everything in Folio','bad')}`,()=>{
   const b=$('#wipe');let armed=false;b.onclick=()=>{if(!armed){armed=true;b.querySelector('.t').textContent='Tap again to erase for good';setTimeout(()=>{armed=false;if(b.isConnected&&!b.dataset.s)b.querySelector('.t').textContent='Erase everything in Folio'},4000);return}run(b,async()=>{S=blank();demo=false;save()},()=>finish('Everything erased'))}})},
