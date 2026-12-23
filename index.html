@@ -413,11 +413,16 @@ const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const bioCreate=async()=>{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Folio',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'folio',displayName:'Folio'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});if(!c)throw Error('no credential');return b64(c.rawId)};
 const bioGet=async id=>{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',rpId:location.hostname,timeout:60000}});if(!a)throw Error('no assertion');return true};
-function bioLock(){const L=$('#lock');L.hidden=false;L.style.opacity=1;$('#app').inert=$('#nav').inert=true;
+function bioLock(auto=true){const L=$('#lock');L.hidden=false;L.style.opacity=1;$('#app').inert=$('#nav').inert=true;
   L.innerHTML=`<div class="drift"><i></i><i></i><i></i></div><h1 style="font-size:28px;position:relative">Folio is locked</h1><p class="soft" id="bt" style="position:relative;text-align:center;min-height:24px;opacity:.9">Unlock with your fingerprint, face or screen lock.</p><button class="btn" id="bu" style="position:relative;background:#fff;color:#1a3bc0">Unlock</button>`;
   const hide=()=>{L.hidden=true;L.style.opacity=0;$('#app').inert=$('#nav').inert=false};
   const go=async()=>{const b=$('#bu');b.disabled=true;try{await bioGet(S.bio);hide();if(!demo&&navigator.onLine&&S.accounts.some(a=>a.src!=='manual'))auto()}catch{$('#bt').textContent='Not unlocked. Tap Unlock to try again.';b.disabled=false}};
-  $('#bu').onclick=go;go()}
+  $('#bu').onclick=go;if(auto)go()}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!hiddenAt||Date.now()-hiddenAt<2000||!$('#lock')||!$('#lock').hidden||!(S.bio||S.pin))return;
+  if(S.bio)bioLock(false);else keypad('Enter your PIN',check,false)});
 const keep=()=>{const d=demo;demo=false;save();demo=d};
 
 /* ---------- app lock ---------- */
