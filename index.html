@@ -420,7 +420,7 @@ function bioLock(auto=true){const L=$('#lock');L.hidden=false;L.style.opacity=1;
   $('#bu').onclick=go;if(auto)go()}
 let hiddenAt=0;
 const leaving=()=>{if(!hiddenAt)hiddenAt=Date.now()};
-const coming=()=>{if(!hiddenAt||Date.now()-hiddenAt<2000)return;hiddenAt=0;const L=$('#lock');if(!L||!L.hidden||!(S.bio||S.pin))return;if(S.bio)bioLock(false);else keypad('Enter your PIN',check,false)};
+const coming=()=>{if(!hiddenAt||Date.now()-hiddenAt<250)return;hiddenAt=0;const L=$('#lock');if(!L||!L.hidden||!(S.bio||S.pin))return;if(S.bio)bioLock(false);else keypad('Enter your PIN',check,false)};
 document.addEventListener('visibilitychange',()=>document.hidden?leaving():coming());
 addEventListener('pagehide',leaving);addEventListener('blur',leaving);
 addEventListener('focus',coming);addEventListener('pageshow',coming);
