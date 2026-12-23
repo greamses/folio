@@ -316,7 +316,7 @@ compare(){
 settings(){
   const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
   return`<main class="pg"><h1>Settings</h1>${tag()}<div class="list">
-  ${r('lock','App lock',S.pin?'On. Folio asks for your PIN':'Off')}${r('backup','Save backup','Keep a copy of your accounts and history')}${r('restore','Restore','Bring back a saved backup')}${r('how','How updates work','What refreshes by itself and what you type')}${r('source','Source and privacy','Where numbers come from and where they stay')}</div>
+  ${r('lock','App lock',S.bio?'On. Folio asks for your fingerprint or face':S.pin?'On. Folio asks for your PIN':'Off')}${r('backup','Save backup','Keep a copy of your accounts and history')}${r('restore','Restore','Bring back a saved backup')}${r('how','How updates work','What refreshes by itself and what you type')}${r('source','Source and privacy','Where numbers come from and where they stay')}</div>
   <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':''}Version 7</p></main>`}
 };
 const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.handle+P[a.p][0]).toLowerCase().includes(q));return l.length?l.map(row).join(''):`<p class="soft" style="padding:24px 0">${q?'No account matches that search.':'No accounts yet. Tap Add to start.'}</p>`};
@@ -395,10 +395,22 @@ restore(){open('Restore',`<p>${S.accounts.length?`This replaces the ${S.accounts
 how(){open('How updates work',`<h3>Refreshes by itself</h3><p>Facebook Pages, linked Instagram accounts and YouTube. Folio checks when you open it, if the last check was over 30 minutes ago, or when you tap refresh.</p><h3>You type in</h3><p>TikTok, LinkedIn, X and anything else. Open the account and tap Update numbers.</p><h3>History</h3><p>Folio keeps one reading a day, on the days you open it. Platforms do not hand over past totals, so charts grow from the day you add an account.</p>`)},
 source(){open('Source and privacy',`<h3>Where numbers come from</h3><p>Meta’s Graph API and the YouTube Data API, the official sources, or you.</p><h3>Where they stay</h3><p>In this browser on this device. Folio has no server and sends your numbers nowhere. Clearing browser data erases them, so save a backup.</p><h3>Your login</h3><p>You sign in on Facebook’s window. Folio gets read access that you can remove any time in Facebook under Apps and websites.</p>${btn('wipe','Erase everything in Folio','bad')}`,()=>{
   const b=$('#wipe');let armed=false;b.onclick=()=>{if(!armed){armed=true;b.querySelector('.t').textContent='Tap again to erase for good';setTimeout(()=>{armed=false;if(b.isConnected&&!b.dataset.s)b.querySelector('.t').textContent='Erase everything in Folio'},4000);return}run(b,async()=>{S=blank();demo=false;save()},()=>finish('Everything erased'))}})},
-lock(){if(S.pin)return keypad('Enter your PIN to turn off app lock',async p=>{if(!await check(p))return false;S.pin=null;keep();render();toast('App lock is off');return true},true);
+lock: async function(){
+  if(S.bio){try{await bioGet(S.bio)}catch{return toast('Could not confirm it is you. App lock stays on.')}S.bio=null;keep();render();return toast('App lock is off')}
+  if(S.pin)return keypad('Enter your PIN to turn off app lock',async p=>{if(!await check(p))return false;S.pin=null;keep();render();toast('App lock is off');return true},true);
+  if(window.PublicKeyCredential){try{S.bio=await bioCreate();keep();render();return toast('App lock is on. Your fingerprint or face unlocks Folio')}catch{toast('Fingerprint or face setup did not finish. Setting a PIN instead.')}}
   let first='';keypad('Choose a 4 digit PIN',async p=>{if(!first){first=p;return'Enter it once more'}if(p!==first){first='';return'Those did not match. Choose a PIN'}const salt=uid()+uid();S.pin={salt,h:await hash(p,salt)};keep();render();toast('App lock is on');return true},true)},
 demo(){demo=true;demoAcc=sample();lastBig=null;tab='overview';render()},exit(){leaveDemo();tab='overview';render()}
 };
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const bioCreate=async()=>{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Folio',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'folio',displayName:'Folio'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});if(!c)throw Error('no credential');return b64(c.rawId)};
+const bioGet=async id=>{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',rpId:location.hostname,timeout:60000}});if(!a)throw Error('no assertion');return true};
+function bioLock(){const L=$('#lock');L.hidden=false;L.style.opacity=1;$('#app').inert=$('#nav').inert=true;
+  L.innerHTML=`<div class="drift"><i></i><i></i><i></i></div><h1 style="font-size:28px;position:relative">Folio is locked</h1><p class="soft" id="bt" style="position:relative;text-align:center;min-height:24px;opacity:.9">Unlock with your fingerprint, face or screen lock.</p><button class="btn" id="bu" style="position:relative;background:#fff;color:#1a3bc0">Unlock</button>`;
+  const hide=()=>{L.hidden=true;L.style.opacity=0;$('#app').inert=$('#nav').inert=false};
+  const go=async()=>{const b=$('#bu');b.disabled=true;try{await bioGet(S.bio);hide();if(!demo&&navigator.onLine&&S.accounts.some(a=>a.src!=='manual'))auto()}catch{$('#bt').textContent='Not unlocked. Tap Unlock to try again.';b.disabled=false}};
+  $('#bu').onclick=go;go()}
 const keep=()=>{const d=demo;demo=false;save();demo=d};
 
 /* ---------- app lock ---------- */
@@ -433,7 +445,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});
 /* ---------- start ---------- */
 async function start(h){
   if(V[h?.tab])tab=h.tab;if(h&&'demo'in h)demo=h.demo;
-  render();const locked=!!S.pin;if(locked)keypad('Enter your PIN',check,false);
+  render();if(S.bio)bioLock();else if(S.pin)keypad('Enter your PIN',check,false);
   if(HOSTED&&S.appId)loadSDK(S.appId).catch(()=>{});
   await wait(h?.tab?0:900);const s=$('#splash');s.classList.add('go');setTimeout(()=>s.remove(),450);if(!locked)auto()}
 window.claude?.hot?.snapshot?.(()=>({tab,demo}));
