@@ -351,7 +351,7 @@ const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.h
 let lastBig=null,swapping=false;
 function render(still){
   $('#app').innerHTML=V[tab]();document.body.classList.toggle('still',!!still);
-  if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap')}
+  if(swapping){swapping=false;const a=$('#app');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');setTimeout(()=>a.classList.remove('swap'),800)}
   $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('')+'<span class="gl" aria-hidden="true"><i class="t"></i><i class="h"></i></span>';
   const b=$('#b-ref');if(b)b.onclick=()=>doRefresh(b);
   const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
