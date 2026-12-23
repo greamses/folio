@@ -419,10 +419,12 @@ function bioLock(auto=true){const L=$('#lock');L.hidden=false;L.style.opacity=1;
   const go=async()=>{const b=$('#bu');b.disabled=true;try{await bioGet(S.bio);hide();if(!demo&&navigator.onLine&&S.accounts.some(a=>a.src!=='manual'))auto()}catch{$('#bt').textContent='Not unlocked. Tap Unlock to try again.';b.disabled=false}};
   $('#bu').onclick=go;if(auto)go()}
 let hiddenAt=0;
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(!hiddenAt||Date.now()-hiddenAt<2000||!$('#lock')||!$('#lock').hidden||!(S.bio||S.pin))return;
-  if(S.bio)bioLock(false);else keypad('Enter your PIN',check,false)});
+const leaving=()=>{if(!hiddenAt)hiddenAt=Date.now()};
+const coming=()=>{if(!hiddenAt||Date.now()-hiddenAt<2000)return;hiddenAt=0;const L=$('#lock');if(!L||!L.hidden||!(S.bio||S.pin))return;if(S.bio)bioLock(false);else keypad('Enter your PIN',check,false)};
+document.addEventListener('visibilitychange',()=>document.hidden?leaving():coming());
+addEventListener('pagehide',leaving);addEventListener('blur',leaving);
+addEventListener('focus',coming);addEventListener('pageshow',coming);
+document.addEventListener('freeze',leaving);document.addEventListener('resume',coming);
 const keep=()=>{const d=demo;demo=false;save();demo=d};
 
 /* ---------- app lock ---------- */
