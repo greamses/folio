@@ -248,10 +248,16 @@ async function pullMeta(){
 async function pullYT(ref,key=S.ytKey){
   if(!HOSTED)throw Error('YouTube only answers on Folio’s own web address. Put Folio online with the setup guide, then connect there.');
   const by=/^UC[\w-]{22}$/.test(ref)?'id='+ref:'forHandle='+encodeURIComponent('@'+ref.replace(/^@/,''));
-  let r;try{r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&${by}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})}catch{throw Error('YouTube could not be reached. Check your connection.')}
+  let r;try{r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&${by}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})}catch{throw Error('YouTube could not be reached. Check your connection.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error('YouTube said: '+(j.error?.message||'request refused').replace(/<[^>]*>/g,''));
   const c=j.items?.[0];if(!c)throw Error('No channel found with that handle. Check the spelling.');
-  const s=c.statistics;upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount)});return 1}
+  const s=c.statistics;let l=null;
+  try{const up=c.contentDetails?.relatedPlaylists?.uploads;if(up){
+    const pl=await (await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${up}&maxResults=50&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
+    const ids=(pl.items||[]).map(i=>i.contentDetails.videoId).join(',');
+    if(ids){const vd=await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})).json();
+      l=(vd.items||[]).reduce((t,v)=>t+num(v.statistics?.likeCount||0),0)}}}catch{l=null}
+  upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount),l});return 1}
 async function refresh(){
   if(demo){await wait(900);for(const a of demoAcc){const s=a.snaps.at(-1);s.f+=1+Math.floor(Math.random()*9);if(s.v!=null)s.v+=Math.floor(Math.random()*400);if(s.l!=null)s.l+=Math.floor(Math.random()*40)}return'Sample numbers updated'}
   if(!navigator.onLine)throw Error('You are offline. Your last numbers are still here.');
