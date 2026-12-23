@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Folio</title>
+<meta name="claude:search" content="Folio is a phone-first social media numbers tracker. It adds up followers, views and likes across accounts, charts 7, 30 and 90 day change, compares accounts side by side, and connects Facebook, Instagram and YouTube when hosted. Royal blue and white, styled like a banking app. Also known as a follower counter or social stats dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244fec">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--blue:#244fec;--deep:#1a3bc0;--bg:light-dark(#fff,#0a1024);--card:light-dark(#f2f5ff,#141c3a);--sheet:light-dark(#fff,#111831);--ink:light-dark(#0c1433,#eef1ff);--soft:light-dark(#535c7d,#a3acd0);--line:light-dark(#dfe4f7,#263058);--link:light-dark(#244fec,#93a9ff);--up:light-dark(#0b7a4b,#5fe0a4);--down:light-dark(#c0262d,#ff9296);--out:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0;line-height:1.15}
+h2{font-size:22px;font-weight:700}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+.soft{color:var(--soft)}.small{font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+/* The mark: three slanted bars, used in the icon, loader, background and charts */
+.mark{display:block;border-radius:24%}
+/* Buttons: idle, busy, done, fail */
+.btn{position:relative;min-height:52px;padding:0 22px;border-radius:16px;background:var(--blue);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--out),background-color .2s,opacity .2s;user-select:none}
+.btn.alt{background:var(--card);color:var(--ink)}.btn.bad{background:light-dark(#fdebec,#3a1a26);color:var(--down)}.btn.wide{width:100%}
+.btn>.t{transition:opacity .16s,transform .2s var(--out)}
+.btn>.s{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .16s,transform .2s var(--out)}
+.btn[data-s]>.t{opacity:0;transform:scale(.96)}.btn[data-s]>.s{opacity:1;transform:none}
+.btn[data-s=busy]{cursor:progress}
+.btn[data-s=done]{background:#0b7a4b;color:#fff}.btn[data-s=fail]{background:#c0262d;color:#fff;animation:shake .32s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:active:not([data-s]):not(:disabled),.tap:active{transform:scale(.97)}
+.tap{transition:transform .16s var(--out),background-color .2s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.bars{display:flex;gap:4px;align-items:flex-end;height:20px;transform:skewX(-13deg)}
+.bars i{width:5px;height:100%;border-radius:3px;background:currentColor;transform-origin:bottom;animation:bar .9s ease-in-out infinite alternate}
+.bars i:nth-child(1){height:60%}.bars i:nth-child(2){animation-delay:-.3s}.bars i:nth-child(3){height:70%;animation-delay:-.6s}
+@keyframes bar{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+/* Drifting bars behind blue areas: transform only, so it stays smooth on phones */
+.drift{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.drift i{position:absolute;width:24%;border-radius:999px;background:linear-gradient(#ffffff1f,#ffffff05);transform:rotate(13deg);animation:drift 16s ease-in-out infinite alternate}
+.drift i:nth-child(1){height:75%;left:2%;top:48%}
+.drift i:nth-child(2){height:125%;left:38%;top:-8%;animation-duration:21s;animation-delay:-7s}
+.drift i:nth-child(3){height:80%;left:76%;top:12%;animation-duration:18s;animation-delay:-11s}
+@keyframes drift{from{transform:translateY(5%) rotate(13deg)}to{transform:translateY(-9%) rotate(13deg)}}
+#splash{position:fixed;inset:0;z-index:90;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .3s,transform .42s var(--out)}
+#splash.go{opacity:0;transform:scale(1.04);pointer-events:none}
+#splash svg{width:112px;height:112px;border-radius:28px;background:#fff;position:relative}
+#splash .b{transform-box:fill-box;transform-origin:50% 100%;animation:grow .62s var(--out) backwards}
+#splash .b:nth-of-type(2){animation-delay:.09s}#splash .b:nth-of-type(3){animation-delay:.18s}
+@keyframes grow{from{transform:scaleY(.12);opacity:0}}
+#splash h1{font-size:34px;font-weight:800;position:relative}
+#splash p{position:relative;opacity:.85}
+</style>
+<div id="splash" role="status"><div class="drift"><i></i><i></i><i></i></div>
+<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fff"/><g transform="matrix(1 0 -.23 1 11.5 0)" fill="#244fec"><rect class="b" x="22" y="46" width="15" height="31" rx="7.5"/><rect class="b" x="42" y="23" width="15" height="54" rx="7.5"/><rect class="b" x="62" y="32" width="15" height="33" rx="7.5"/></g></svg>
+<h1>Folio</h1><p>Opening your numbers</p></div>
+
+<style>
+#app{min-height:100%;padding-bottom:calc(92px + var(--sb))}
+.hero{position:relative;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;border-radius:0 0 32px 32px;overflow:hidden;padding:calc(14px + var(--st)) max(20px,calc(50vw - 540px)) 26px}
+.hero>*:not(.drift){position:relative}
+.top{display:flex;align-items:center;gap:10px}.top b{font:800 21px "Red Hat Display",sans-serif;flex:1}
+.icb{width:46px;height:46px;border-radius:15px;background:#ffffff24;color:#fff;display:grid;place-items:center;padding:0}
+.icb .bars{height:18px}.icb[data-s=busy]{cursor:progress}
+.big{font-size:clamp(46px,14vw,72px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.seg{display:flex;background:#ffffff1f;border-radius:14px;padding:4px;position:relative}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;padding:0 10px;transition:background-color .2s,color .2s,transform .16s var(--out)}
+.seg button[aria-pressed=true]{background:#fff;color:#1a3bc0}
+.seg.lt{background:var(--card)}.seg.lt button[aria-pressed=true]{background:var(--blue);color:#fff}
+.chart{height:168px;display:flex;gap:clamp(2px,.8vw,8px);align-items:stretch;transform:skewX(-13deg);margin:18px 18px 6px;touch-action:pan-y;outline-offset:8px}
+.chart>span{flex:1;position:relative}
+.chart i{position:absolute;left:0;right:0;border-radius:99px;background:#ffffffb8;transform-origin:bottom;min-height:4px;animation:rise .5s var(--out) backwards;animation-delay:calc(var(--i)*12ms)}
+.chart i.neg{background:#ffb3b6;transform-origin:top}.chart i.non{background:#ffffff30}.chart .on i{background:#fff;box-shadow:0 0 0 3px #ffffff40}
+@keyframes rise{from{transform:scaleY(.05)}}
+.none{height:168px;display:grid;place-content:center;text-align:center;gap:4px;margin:18px 0 6px;padding:0 20px}
+main{max-width:1120px;margin:auto;padding:22px 20px}
+.pg{padding-top:calc(20px + var(--st))}.pg>h1{font-size:34px;font-weight:800;margin-bottom:18px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trio button{background:var(--card);border-radius:20px;padding:15px 14px;text-align:left}
+.trio button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.trio button[aria-pressed=true] .soft{color:inherit;opacity:.8}
+.trio .num{font-size:clamp(20px,6vw,30px);font-weight:700;display:block}
+.head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 8px}
+.lnk{color:var(--link);font-weight:600;min-height:44px;padding:0 4px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:36px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line);min-height:72px}
+.row>span:nth-child(2){flex:1}.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{text-align:right;flex:none}.row .r b{font:700 18px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.pf{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font:700 16px "Red Hat Display",sans-serif;flex:none}
+.empty{background:var(--card);border-radius:28px;padding:34px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.empty p{max-width:42ch}
+.tag{background:light-dark(#fff3c4,#3b3210);color:light-dark(#5c4700,#ffe58a);border-radius:14px;padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:10px;margin-bottom:18px}.tag span{flex:1}.tag button{font-weight:600;text-decoration:underline;min-height:44px}
+.cmp{padding:15px 0}.cmp div:first-child{display:flex;gap:10px;align-items:baseline}.cmp b{flex:1;font-weight:600}
+.trk{height:18px;background:var(--card);border-radius:9px;overflow:hidden;margin:8px 4px 6px;transform:skewX(-13deg)}
+.trk i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:fill .6s var(--out) backwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes fill{from{transform:scaleX(0)}}
+.sk{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{opacity:1}to{opacity:.45}}
+nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + var(--sb))}
+nav button{flex:1;max-width:150px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
+nav button[aria-current=page]{color:var(--link)}
+nav .ico{transition:transform .2s var(--out)}nav [aria-current=page] .ico{transform:translateY(-1px) scale(1.08)}
+</style>
+<div id="app"></div>
+<nav id="nav" aria-label="Main"></nav>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--sheet);width:min(100%,560px);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .22s var(--out),overlay .22s allow-discrete,display .22s allow-discrete}
+dialog[open]{transform:none;transition:transform .42s var(--drawer),overlay .42s allow-discrete,display .42s allow-discrete}
+@starting-style{dialog[open]{transform:translateY(100%)}}
+dialog::backdrop{background:#060b1f8c}
+.grab{position:sticky;top:0;background:var(--sheet);z-index:2;padding:10px 20px 8px;touch-action:none;display:grid;grid-template-columns:1fr 44px;align-items:center}
+.grab::before{content:"";grid-column:1/-1;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.body{padding:6px 20px calc(24px + var(--sb));display:grid;gap:16px}
+.body label{display:grid;gap:6px;font-weight:600}.body label.ck{display:flex;align-items:center;gap:12px;font-weight:500;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.fld{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;font-size:16px}
+.fld:focus{outline:0;border-color:var(--link);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 25%,transparent)}
+.fld[aria-invalid=true]{border-color:var(--down)}
+.err{color:var(--down);font-weight:500;font-size:15px}.err:empty{display:none}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pick button{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;text-align:left}
+.body ol{margin:0;padding-left:22px;display:grid;gap:8px}.body h3{font-size:17px}
+.code{background:var(--card);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;font-weight:600}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .btn{padding:0 8px}
+.mini{height:90px;display:flex;gap:4px;align-items:flex-end;transform:skewX(-13deg);margin:0 12px}.mini i{flex:1;background:var(--blue);border-radius:9px;min-height:4px}
+#toast{position:fixed;z-index:80;left:50%;bottom:calc(96px + var(--sb));translate:-50% 0;background:var(--ink);color:var(--bg);border:0;border-radius:16px;padding:8px 10px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .28s var(--out);margin:0;inset-inline-end:auto}
+#toast.on{opacity:1;transform:none;pointer-events:auto}#toast button{font-weight:700;min-height:40px;padding:0 10px;text-decoration:underline}
+#lock{position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#2f5bf5,#1a3bc0);color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .22s}
+#lock>*:not(.drift){position:relative}
+.dots{display:flex;gap:16px;height:18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;transition:background-color .12s,transform .16s var(--out)}.dots i.f{background:#fff;transform:scale(1.12)}.dots.bad{animation:shake .32s}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}.pad button{height:76px;border-radius:50%;background:#ffffff24;font:700 28px "Red Hat Display",sans-serif}.pad button.t{background:none;font-size:15px}
+</style>
+<dialog id="sheet" aria-labelledby="sheet-t"><div class="grab"><h2 id="sheet-t"></h2><button class="tap" id="sheet-x" aria-label="Close" style="width:44px;height:44px;padding:10px"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="body" id="sheet-b"></div></dialog>
+<div id="toast" role="status" aria-live="polite" popover="manual"><span></span><button hidden></button></div>
+<div id="lock" hidden></div>
+<input type="file" id="restore-file" accept="application/json,.json" hidden>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const GRAPH='v26.0', KEY='folio.v1';
+const HOSTED=!window.claude&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const full=n=>n==null?'None yet':Math.round(n).toLocaleString('en');
+const short=n=>n==null?'–':Math.abs(n)<10000?Math.round(n).toLocaleString('en'):new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n);
+const sign=n=>(n>0?'+':n<0?'−':'')+short(Math.abs(n));
+const cls=n=>n>0?'up':n<0?'down':'soft';
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dkey(d)};
+const nice=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en',{day:'numeric',month:'short'})};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const bars='<span class="bars"><i></i><i></i><i></i></span>';
+const icon=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={over:'<path d="M5 20l2-7M11 20l4-15M18 17l2-7"/>',acc:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 010 7M19 15c2 1 3 3 3 5"/>',cmp:'<path d="M4 6h16M4 12h10M4 18h6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',add:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M12 6v7M12 17.5v.1"/>'};
+const P={facebook:['Facebook','Fb','#1667d9'],instagram:['Instagram','Ig','#c42a78'],youtube:['YouTube','Yt','#d3221c'],tiktok:['TikTok','Tt','#16181f'],linkedin:['LinkedIn','In','#0a61a8'],x:['X','X','#3c4257'],other:['Other','Ot','#6a4bc4']};
+const badge=p=>`<span class="pf" style="background:${P[p][2]}">${P[p][1]}</span>`;
+const M={f:'Followers',v:'Views',l:'Likes'};
+const mark='<svg class="mark" width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fff"/><g transform="matrix(1 0 -.23 1 11.5 0)" fill="#244fec"><rect x="22" y="46" width="15" height="31" rx="7.5"/><rect x="42" y="23" width="15" height="54" rx="7.5"/><rect x="62" y="32" width="15" height="33" rx="7.5"/></g></svg>';
+
+/* ---------- state ---------- */
+const blank=()=>({accounts:[],appId:'1495268938599218',ytKey:'',ig:true,biz:false,pin:null,last:0});
+let S=blank();
+const clean=a=>({id:String(a.id||uid()),p:P[a.p]?a.p:'other',name:String(a.name||'Account').slice(0,80),handle:String(a.handle||'').slice(0,80),src:['fb','ig','yt'].includes(a.src)?a.src:'manual',ref:String(a.ref||''),
+  snaps:(Array.isArray(a.snaps)?a.snaps:[]).filter(s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.d)).map(s=>({d:s.d,...Object.fromEntries(['f','v','l'].map(k=>[k,Number.isFinite(s[k])&&s[k]>=0?s[k]:null]))})).sort((a,b)=>a.d<b.d?-1:1)});
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S={...blank(),...j,accounts:(j.accounts||[]).map(clean)}}catch{}
+let saveWarned=false;
+const save=()=>{if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!saveWarned){saveWarned=true;toast('This browser is blocking storage, so changes will be lost when you close Folio.')}}};
+const sample=()=>{const mk=(p,name,handle,f,g,v,l,seed)=>{const snaps=[];let F=f,V=v,L=l,r=seed;for(let i=0;i<=91;i++){snaps.unshift({d:ago(i),f:Math.round(F),v:v==null?null:Math.round(V),l:l==null?null:Math.round(L)});r=(r*16807)%2147483647;const k=r/2147483647;F-=g*(k*2.2-.25);if(v!=null)V-=g*30*(.4+k);if(l!=null)L-=g*4*(.4+k)}return{id:'s'+seed,p,name,handle,src:'manual',ref:'',snaps}};
+  return[mk('facebook','Sample shop page','sampleshop',18420,31,null,26310,11),mk('tiktok','Sample TikTok','sampletok',42650,140,1284000,318500,29),mk('instagram','Sample Instagram','samplegram',9875,22,null,14220,53),mk('youtube','Sample channel','samplechannel',3140,9,212400,null,97)]};
+let demo=false, demoAcc=sample();
+const acc=()=>demo?demoAcc:S.accounts;
+let tab='overview',range=30,metric='f',cmpBy='total',find='',refreshing=false;
+
+const at=(a,m,d)=>{let v=null;for(const s of a.snaps){if(s.d>d)break;if(s[m]!=null)v=s[m]}return v};
+const now=(a,m)=>at(a,m,'9999');
+const total=m=>{const v=acc().map(a=>now(a,m)).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0):null};
+/* change between two days, only from accounts read on or before both */
+const change=(list,m,from,to)=>{let t=0,any=false;for(const a of list){const y=at(a,m,to);let x=at(a,m,from);if(x!=null&&y!=null){t+=y-x;any=true}}return any?t:null};
+/* over a range, an account added midway counts from its first reading */
+const gain=(list,m,days)=>{let t=0,any=false;for(const a of list){const y=now(a,m);let x=at(a,m,ago(days));if(x==null){const r=a.snaps.filter(s=>s[m]!=null);if(r.length>1)x=r[0][m]}if(x!=null&&y!=null){t+=y-x;any=true}}return any?t:null};
+const put=(a,v)=>{const d=dkey(new Date()),o=a.snaps.find(s=>s.d===d);if(o)Object.assign(o,v);else a.snaps.push({d,f:null,v:null,l:null,...v});a.snaps=a.snaps.slice(-800)};
+
+/* ---------- feedback: every action button runs through here ---------- */
+async function run(b,fn,after){
+  if(b.dataset.s)return;                       // repeat taps are ignored until this one ends
+  const plain=b.classList.contains('icb'),was=b.innerHTML;
+  const face=(s,h)=>{b.dataset.s=s;if(plain)b.innerHTML=h;else b.querySelector('.s').innerHTML=h};
+  if(!plain&&!b.querySelector('.s'))b.innerHTML=`<span class="t">${was}</span><span class="s"></span>`;
+  face('busy',bars);b.setAttribute('aria-busy','true');b.setAttribute('aria-disabled','true');
+  let ok=true,out,msg='';
+  try{[out]=await Promise.all([fn(),wait(380)])}catch(e){ok=false;msg=e.message||'That did not work. Try again.'}
+  face(ok?'done':'fail',icon(ok?I.ok:I.no));buzz(ok?12:[20,50,20]);b.removeAttribute('aria-busy');
+  if(!ok){const er=b.closest('.body')?.querySelector('.err');if(er){er.textContent=msg;er.scrollIntoView({block:'nearest'})}else toast(msg)}
+  await wait(ok?520:900);
+  delete b.dataset.s;b.removeAttribute('aria-disabled');if(plain)b.innerHTML=was;
+  if(ok)after?.(out);
+}
+let tt;
+function toast(t,label,fn){const el=$('#toast'),b=el.querySelector('button');el.querySelector('span').textContent=t;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{el.classList.remove('on');fn?.()};
+  try{el.hidePopover?.()}catch{}try{el.showPopover?.()}catch{}requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),label?6500:4200)}
+
+/* ---------- live data ---------- */
+let sdk=null,sdkId='';
+function loadSDK(id){
+  if(!HOSTED)return Promise.reject(Error('Facebook only allows login from Folio’s own web address. Put Folio online with the setup guide, then connect there.'));
+  if(sdk&&sdkId===id)return sdk;sdkId=id;
+  return sdk=new Promise((res,rej)=>{
+    const init=()=>{FB.init({appId:id,version:GRAPH,xfbml:false,cookie:false});res()};
+    if(window.FB)return init();
+    window.fbAsyncInit=init;const s=document.createElement('script');s.src='https://connect.facebook.net/en_US/sdk.js';s.async=true;s.crossOrigin='anonymous';
+    const bad=()=>{s.remove();sdk=null;rej(Error('Facebook did not load. Check your connection, and turn off any ad blocker for Folio.'))};
+    s.onerror=bad;document.head.append(s);setTimeout(()=>{if(!window.FB)bad()},15000)});
+}
+const fbErr=e=>{const c=e?.code;
+  if(c===190||c===102)return Error('Your Facebook login has expired. Connect Facebook again.');
+  if(c===10||c===200||(c>=200&&c<300))return Error('Facebook did not give Folio permission for that. Connect again and allow every Page you want.');
+  if([4,17,32,613].includes(c))return Error('Facebook is limiting requests. Wait an hour and refresh.');
+  return Error('Facebook said: '+(e?.message||'unknown error'))};
+const api=(path,params={})=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error('Facebook took too long to answer. Try again.')),20000);FB.api(path,params,r=>{clearTimeout(t);!r||r.error?rej(fbErr(r?.error)):res(r)})});
+const scopes=()=>['pages_show_list','pages_read_engagement',...(S.ig?['instagram_basic']:[]),...(S.biz?['business_management']:[])].join(',');
+const login=()=>new Promise((res,rej)=>FB.login(r=>r.authResponse?res():rej(Error('Login was closed before it finished. Nothing was connected.')),{scope:scopes(),return_scopes:true,auth_type:'rerequest'}));
+const session=()=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error('Facebook took too long to answer. Try again.')),12000);FB.getLoginStatus(r=>{clearTimeout(t);r.status==='connected'?res():rej(Error('Connect Facebook again to refresh. Tap Add, then Facebook.'))},true)});
+const upsert=(src,ref,p,name,handle,v)=>{let a=S.accounts.find(a=>a.src===src&&a.ref===ref);if(!a){a={id:uid(),src,ref,p,snaps:[]};S.accounts.push(a)}a.name=name||a.name||P[p][0];a.handle=handle||a.handle||'';put(a,v)};
+const num=x=>x==null||x===''||!Number.isFinite(+x)?null:+x;
+async function pullMeta(){
+  const pages=[];let after;
+  do{const r=await api('/me/accounts',{fields:'id,name,username,followers_count'+(S.ig?',instagram_business_account{id,username,name,followers_count}':''),limit:100,...(after?{after}:{})});pages.push(...(r.data||[]));after=r.paging?.next?r.paging.cursors?.after:null}while(after);
+  if(!pages.length)throw Error('Facebook connected, but shared no Pages. Folio reads Pages, not personal profiles. If your Page is in a Business portfolio, tick that box and connect again.');
+  let n=0;
+  for(const p of pages){let l=null;try{l=num((await api('/'+p.id,{fields:'fan_count'})).fan_count)}catch{}
+    upsert('fb',p.id,'facebook',p.name,p.username,{f:num(p.followers_count),l});n++;
+    const g=p.instagram_business_account;if(g){let gl=null;try{const m=await api(`/${g.id}/media`,{fields:'like_count',limit:50});gl=(m.data||[]).reduce((t,x)=>t+(x.like_count||0),0)}catch{}
+      upsert('ig',g.id,'instagram',g.name||g.username,g.username,{f:num(g.followers_count),l:gl});n++}}
+  return n}
+async function pullYT(ref,key=S.ytKey){
+  if(!HOSTED)throw Error('YouTube only answers on Folio’s own web address. Put Folio online with the setup guide, then connect there.');
+  const by=/^UC[\w-]{22}$/.test(ref)?'id='+ref:'forHandle='+encodeURIComponent('@'+ref.replace(/^@/,''));
+  let r;try{r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&${by}&key=${encodeURIComponent(key)}`,{signal:AbortSignal.timeout(20000)})}catch{throw Error('YouTube could not be reached. Check your connection.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error('YouTube said: '+(j.error?.message||'request refused').replace(/<[^>]*>/g,''));
+  const c=j.items?.[0];if(!c)throw Error('No channel found with that handle. Check the spelling.');
+  const s=c.statistics;upsert('yt',c.id,'youtube',c.snippet.title,(c.snippet.customUrl||ref).replace(/^@/,''),{f:s.hiddenSubscriberCount?null:num(s.subscriberCount),v:num(s.viewCount)});return 1}
+async function refresh(){
+  if(demo){await wait(900);for(const a of demoAcc){const s=a.snaps.at(-1);s.f+=1+Math.floor(Math.random()*9);if(s.v!=null)s.v+=Math.floor(Math.random()*400);if(s.l!=null)s.l+=Math.floor(Math.random()*40)}return'Sample numbers updated'}
+  if(!navigator.onLine)throw Error('You are offline. Your last numbers are still here.');
+  const meta=S.accounts.some(a=>a.src==='fb'||a.src==='ig'),yt=S.accounts.filter(a=>a.src==='yt');
+  if(!meta&&!yt.length)throw Error('No connected accounts to refresh. Typed-in accounts update when you open them.');
+  const jobs=[];if(meta)jobs.push(loadSDK(S.appId).then(session).then(pullMeta));for(const a of yt)jobs.push(pullYT(a.ref));
+  const r=await Promise.allSettled(jobs),bad=r.filter(x=>x.status==='rejected'),good=r.filter(x=>x.status==='fulfilled').reduce((t,x)=>t+x.value,0);
+  if(good){S.last=Date.now();save()}
+  if(bad.length)throw Error((good?`${good} updated. `:'')+bad[0].reason.message);
+  return`${good} ${good===1?'account':'accounts'} updated`}
+
+/* ---------- screens ---------- */
+const row=a=>{const g=gain([a],'f',range);return`<button class="row tap" data-open="${esc(a.id)}">${badge(a.p)}<span><b>${esc(a.name)}</b><span class="soft small">${P[a.p][0]}${a.src==='manual'?', typed in':', connected'}</span></span><span class="r"><b>${short(now(a,'f'))}</b><span class="small ${cls(g)}">${g==null?'First reading':sign(g)}</span></span></button>`};
+const tag=()=>demo?`<div class="tag"><span>Preview with sample numbers, not yours.</span><button data-do="exit">Start with mine</button></div>`:'';
+const segs=(o,cur,k,lt)=>`<div class="seg ${lt?'lt':''}" role="group">${o.map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${v==cur}">${t}</button>`).join('')}</div>`;
+let buckets=[];
+function chart(){
+  const step=range===90?5:1,n=range/step;buckets=[];
+  for(let i=n-1;i>=0;i--){const to=ago(i*step),from=ago((i+1)*step);buckets.push({from,to,v:change(acc(),metric,from,to)})}
+  const vs=buckets.map(b=>b.v).filter(v=>v!=null);
+  if(!vs.length)return`<div class="none"><b>No readings in this range yet</b><span class="small">Folio saves one reading a day. Your chart starts tomorrow, after the second one.</span></div>`;
+  const hi=Math.max(0,...vs),lo=Math.min(0,...vs),sp=(hi-lo)||1,zero=-lo/sp*100;
+  return`<div class="chart" id="chart" tabindex="0" role="img" aria-label="${M[metric]} gained over the last ${range} days, ${step===1?'day by day':'in five day steps'}">${buckets.map((b,i)=>{const h=b.v==null?0:Math.abs(b.v)/sp*100;return`<span><i class="${b.v==null?'non':b.v<0?'neg':''}" style="--i:${i};height:${h}%;${b.v<0?`top:${100-zero}%`:`bottom:${zero}%`}"></i></span>`}).join('')}</div>`}
+const readout=()=>{const g=gain(acc(),metric,range);return g==null?`Last ${range} days`:`${sign(g)} in the last ${range} days`};
+const V={
+overview(){
+  const list=[...acc()].sort((a,b)=>(now(b,'f')||0)-(now(a,'f')||0));
+  return`<header class="hero"><div class="drift"><i></i><i></i><i></i></div>
+  <div class="top">${mark}<b>Folio</b><button class="icb tap" id="b-ref" aria-label="Refresh numbers">${icon(I.ref)}</button><button class="icb tap" data-do="add" aria-label="Add account">${icon(I.add)}</button></div>
+  ${list.length?`<p style="margin-top:24px;opacity:.9">Total ${M[metric].toLowerCase()}</p><div class="big num" id="big">${full(total(metric))}</div><p id="read" aria-live="polite" style="min-height:24px;font-weight:600">${readout()}</p>${chart()}${segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range')}`:
+  `<div style="padding:34px 0 20px;max-width:30ch"><h1 style="font-size:36px;font-weight:800">All your followers, one balance</h1></div>`}</header>
+  <main>${tag()}${list.length?`<div class="trio">${Object.keys(M).map(k=>`<button class="tap" data-metric="${k}" aria-pressed="${k===metric}"><span class="soft small">${M[k]}</span><span class="num">${short(total(k))}</span></button>`).join('')}</div>
+  <div class="head"><h2>Accounts</h2><button class="lnk" data-tab="accounts">View all</button></div><div class="list">${list.slice(0,4).map(row).join('')}</div>`:
+  `<div class="empty"><h2>Connect Facebook</h2><p class="soft">Folio reads your Facebook Pages and the Instagram accounts linked to them.</p><button class="btn" data-do="add">Add account</button></div>`}</main>`},
+accounts(){
+  return`<main class="pg"><h1>Accounts</h1>${tag()}<div style="display:flex;gap:10px;margin-bottom:10px"><input class="fld" id="find" type="search" placeholder="Search accounts" aria-label="Search accounts" value="${esc(find)}"><button class="btn" data-do="add">Add</button></div><div class="list" id="alist">${alist()}</div></main>`},
+compare(){
+  const v=acc().map(a=>({a,x:cmpBy==='total'?now(a,metric):gain([a],metric,range)})).sort((p,q)=>(q.x??-1e15)-(p.x??-1e15)),mx=Math.max(1,...v.map(o=>Math.abs(o.x||0)));
+  return`<main class="pg"><h1>Compare</h1>${tag()}<div style="display:grid;gap:10px">${segs(Object.entries(M),metric,'metric',1)}${segs([['total','Total now'],['gain','Gained']],cmpBy,'cmp',1)}${cmpBy==='gain'?segs([[7,'7 days'],[30,'30 days'],[90,'90 days']],range,'range',1):''}</div>
+  <div style="margin-top:16px">${v.length?v.map(({a,x},i)=>`<div class="cmp"><div><b>${esc(a.name)}</b><span class="num" style="font-weight:700;font-size:18px">${x==null?'':cmpBy==='gain'?sign(x):full(x)}</span></div>${x==null?`<p class="soft small">${P[a.p][0]} has no ${M[metric].toLowerCase()} reading for this.</p>`:`<div class="trk"><i style="--i:${i};width:${Math.max(x?2:0,Math.abs(x)/mx*100)}%;background:${x<0?'var(--down)':a.p==='tiktok'?'light-dark(#16181f,#8f9ac4)':P[a.p][2]}"></i></div><p class="soft small">${P[a.p][0]}</p>`}</div>`).join(''):`<div class="empty"><h2>Nothing to compare yet</h2><p class="soft">Add two or more accounts to see them side by side.</p><button class="btn" data-do="add">Add account</button></div>`}</div></main>`},
+settings(){
+  const r=(d,t,s)=>`<button class="row tap" data-do="${d}"><span hidden></span><span><b>${t}</b><span class="soft small">${s}</span></span>${icon('<path d="M9 6l6 6-6 6"/>')}</button>`;
+  return`<main class="pg"><h1>Settings</h1>${tag()}<div class="list">
+  ${r('lock','App lock',S.pin?'On. Folio asks for your PIN':'Off')}${r('backup','Save backup','Keep a copy of your accounts and history')}${r('restore','Restore','Bring back a saved backup')}${r('how','How updates work','What refreshes by itself and what you type')}${r('source','Source and privacy','Where numbers come from and where they stay')}</div>
+  <p class="soft small" style="margin-top:20px">${S.last&&!demo?'Last refreshed '+new Date(S.last).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''}</p></main>`}
+};
+const alist=()=>{const q=find.trim().toLowerCase(),l=acc().filter(a=>(a.name+a.handle+P[a.p][0]).toLowerCase().includes(q));return l.length?l.map(row).join(''):`<p class="soft" style="padding:24px 0">${q?'No account matches that search.':'No accounts yet. Tap Add to start.'}</p>`};
+let lastBig=null;
+function render(still){
+  $('#app').innerHTML=V[tab]();document.body.classList.toggle('still',!!still);
+  $('#nav').innerHTML=[['overview','Overview',I.over],['accounts','Accounts',I.acc],['compare','Compare',I.cmp],['settings','Settings',I.set]].map(([k,t,i])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(i)}${t}</button>`).join('');
+  const b=$('#b-ref');if(b)b.onclick=()=>doRefresh(b);
+  const f=$('#find');if(f)f.oninput=()=>{find=f.value;$('#alist').innerHTML=alist()};
+  const big=$('#big'),t=total(metric);if(big&&t!=null&&lastBig!=null&&lastBig!==t)count(big,lastBig,t);if(big)lastBig=t;
+  const c=$('#chart');if(c)scrub(c);
+}
+function count(el,a,b){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/520),e=1-(1-k)**4;el.textContent=full(a+(b-a)*e);if(k<1&&el.isConnected)requestAnimationFrame(f)};el.textContent=full(a);requestAnimationFrame(f)}
+function scrub(c){let cur=-1;const k=[...c.children],show=i=>{if(i===cur)return;k[cur]?.classList.remove('on');cur=i;k[i]?.classList.add('on');const b=buckets[i],r=$('#read');if(!b){r.textContent=readout();return}const one=range!==90;r.textContent=`${one?nice(b.to):nice(b.from)+' to '+nice(b.to)}: ${b.v==null?'no reading':sign(b.v)}`};
+  const pt=e=>{const r=c.getBoundingClientRect();show(Math.max(0,Math.min(k.length-1,Math.floor((e.clientX-r.left)/r.width*k.length))))};
+  c.onpointerdown=pt;c.onpointermove=pt;c.onpointerleave=()=>show(-1);c.onblur=()=>show(-1);
+  c.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();show(cur<0?k.length-1:Math.max(0,Math.min(k.length-1,cur+s)))}}}
+function doRefresh(b){if(refreshing)return;refreshing=true;const els=document.querySelectorAll('.big,.trio .num,.row .r');els.forEach(e=>e.classList.add('sk'));
+  run(b,async()=>{try{return await refresh()}finally{refreshing=false;els.forEach(e=>e.classList.remove('sk'))}},m=>{render();toast(m)})}
+
+/* ---------- sheets ---------- */
+const sheet=$('#sheet'),SB=$('#sheet-b');
+function open(t,html,bind){$('#sheet-t').textContent=t;SB.innerHTML=html;sheet.scrollTop=0;if(!sheet.open)sheet.showModal();bind?.()}
+const close=()=>{if(sheet.open)sheet.close()};
+$('#sheet-x').onclick=close;sheet.onclick=e=>{if(e.target===sheet)close()};
+{const g=sheet.querySelector('.grab');let y0=null,t0,dy=0;
+ g.onpointerdown=e=>{if(e.target.closest('button'))return;y0=e.clientY;t0=e.timeStamp;dy=0;g.setPointerCapture(e.pointerId);sheet.style.transition='none'};
+ g.onpointermove=e=>{if(y0==null)return;dy=e.clientY-y0;sheet.style.transform=`translateY(${dy>0?dy:dy/6}px)`};
+ g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;const v=dy/(e.timeStamp-t0);y0=null;sheet.style.transition='';sheet.style.transform='';if(dy>120||(dy>20&&v>.5))close()}}
+const btn=(id,t,c='')=>`<button class="btn wide ${c}" id="${id}"><span class="t">${t}</span><span class="s"></span></button>`;
+const errp='<p class="err" role="alert"></p>';
+const finish=m=>{close();render();toast(m)};
+const leaveDemo=()=>{if(demo){demo=false;lastBig=null}};
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{throw Error('This browser blocked copying. Press and hold the text to copy it.')}};
+
+const D={
+add(){open('Add account',`<p class="soft">For now Folio connects Facebook only. Your Pages update by themselves.</p><div class="pick">${Object.entries(P).filter(([k])=>k==='facebook').map(([k,[n]])=>`<button class="tap" data-pick="${k}">${badge(k)}<span><b>${n}</b><br><span class="soft small">${k==='facebook'||k==='instagram'?'Log in':k==='youtube'?'Connect':'Type in'}</span></span></button>`).join('')}</div>`)},
+meta(){
+  const host=HOSTED?location.hostname:'your-project.web.app';
+  open('Connect Facebook',`<p>Log in on Facebook’s own window. Folio never sees your email or password.</p>
+  <label for="fb-id">Meta App ID<input class="fld" id="fb-id" inputmode="numeric" autocomplete="off" placeholder="The number in App settings, Basic" value="${esc(S.appId)}"></label>
+  <label class="ck"><input type="checkbox" id="fb-ig" ${S.ig?'checked':''}>Include Instagram accounts linked to my Pages</label>
+  <label class="ck"><input type="checkbox" id="fb-biz" ${S.biz?'checked':''}>My Page is in a Business portfolio</label>${errp}
+  ${btn('fb-go',S.appId?'Continue with Facebook':'Save App ID')}
+  <details><summary style="min-height:44px;font-weight:600;cursor:pointer">First time? Do this on developers.facebook.com</summary><ol>
+  <li>Open your Folio app, then Facebook Login, then Settings. Turn on Login with the JavaScript SDK.</li>
+  <li>Under Allowed Domains for the JavaScript SDK, add this:<div class="code" style="margin-top:6px">https://${esc(host)}/</div></li>
+  <li>In Use cases, add these permissions: pages_show_list and pages_read_engagement, plus instagram_basic for Instagram. A Page in a Business portfolio also needs business_management.</li>
+  <li>Leave the app in Development mode. As its admin you can log in without review.</li></ol></details>
+  <p class="soft small">Folio reads Pages and Instagram business or creator accounts. Meta does not share numbers for personal profiles.</p>`,()=>{
+    const f=$('#fb-id'),b=$('#fb-go'),lab=()=>b.querySelector('.t').textContent=S.appId&&S.appId===f.value.trim()&&window.FB?'Continue with Facebook':S.appId===f.value.trim()&&S.appId?'Continue with Facebook':'Save App ID';
+    f.oninput=lab;$('#fb-ig').onchange=e=>{S.ig=e.target.checked;save()};$('#fb-biz').onchange=e=>{S.biz=e.target.checked;save()};
+    if(S.appId&&HOSTED)loadSDK(S.appId).catch(()=>{});
+    b.onclick=()=>{SB.querySelector('.err').textContent='';const id=f.value.trim();
+      if(!/^\d{8,20}$/.test(id)){f.setAttribute('aria-invalid','true');return run(b,async()=>{throw Error('An App ID is numbers only, about 15 or 16 digits.')})}
+      f.removeAttribute('aria-invalid');
+      if(id!==S.appId||!HOSTED||!window.FB)return run(b,async()=>{await loadSDK(id);S.appId=id;const d=demo;demo=false;save();demo=d},()=>lab());
+      /* the login window must open straight from the tap, so nothing waits before it */
+      run(b,async()=>{await login();const n=await pullMeta();leaveDemo();S.last=Date.now();save();return n},n=>finish(`${n} ${n===1?'account':'accounts'} connected`))}})},
+youtube(){open('Connect YouTube',`<label for="yt-h">Channel handle<input class="fld" id="yt-h" autocomplete="off" autocapitalize="off" placeholder="@yourchannel"></label><label for="yt-key">YouTube API key<input class="fld" id="yt-key" autocomplete="off" value="${esc(S.ytKey)}"></label>${errp}${btn('yt-go','Connect channel')}<button class="lnk" data-type="youtube">Type the numbers in instead</button><p class="soft small">The key is free from console.cloud.google.com: turn on YouTube Data API v3, create an API key, and restrict it to Folio’s web address.</p>`,()=>{
+  $('#yt-go').onclick=e=>{SB.querySelector('.err').textContent='';run(e.currentTarget,async()=>{const h=$('#yt-h').value.trim().replace(/^.*youtube\.com\//,''),k=$('#yt-key').value.trim();if(!h)throw Error('Enter your channel handle.');if(!k)throw Error('Enter your API key.');await pullYT(h,k);S.ytKey=k;leaveDemo();S.last=Date.now();save()},()=>finish('YouTube connected'))}})},
+manual(p,a){const c=k=>a&&now(a,k)!=null?now(a,k):'';
+  open(a?'Update '+a.name:'Add '+P[p][0],`<label for="m-name">Name<input class="fld" id="m-name" maxlength="80" autocomplete="off" value="${esc(a?.name)}" placeholder="What you call this account"></label>${Object.entries(M).map(([k,t])=>`<label for="m-${k}">${t}<input class="fld" id="m-${k}" inputmode="numeric" autocomplete="off" value="${c(k)}" placeholder="${k==='f'?'Required':'Optional'}"></label>`).join('')}${errp}${btn('m-go',a?'Save numbers':'Add account')}`,()=>{
+  $('#m-go').onclick=e=>{SB.querySelector('.err').textContent='';run(e.currentTarget,async()=>{
+    const name=$('#m-name').value.trim();if(!name)throw Error('Give the account a name.');const v={};
+    for(const k in M){const raw=$('#m-'+k).value.replace(/[,\s]/g,'');if(!raw){v[k]=null;continue}const m=/^(\d+(?:\.\d+)?)([kmb])?$/i.exec(raw);if(!m)throw Error(`${M[k]} should be a number, like 12500 or 12.5k.`);v[k]=Math.round(m[1]*({k:1e3,m:1e6,b:1e9}[m[2]?.toLowerCase()]||1))}
+    if(v.f==null)throw Error('Enter the follower count.');
+    if(a){a.name=name;put(a,v)}else{leaveDemo();const n={id:uid(),p,name,handle:'',src:'manual',ref:'',snaps:[]};put(n,v);S.accounts.push(n)}save()},()=>finish(a?'Numbers saved':'Account added'))}})},
+detail(id){const a=acc().find(a=>a.id===id);if(!a)return;const h=a.snaps.filter(s=>s.f!=null).slice(-24),mx=Math.max(1,...h.map(s=>s.f));
+  open(a.name,`<div style="display:flex;gap:14px;align-items:center">${badge(a.p)}<div><div class="num" style="font-size:36px;font-weight:800">${full(now(a,'f'))}</div><span class="soft">followers${a.handle?', @'+esc(a.handle):''}</span></div></div>
+  <div class="mini" role="img" aria-label="Follower totals, last ${h.length} readings">${h.map(s=>`<i style="height:${s.f/mx*100}%"></i>`).join('')}</div>
+  <div class="trio">${[7,30,90].map(d=>{const g=gain([a],'f',d);return`<div><span class="soft small">${d} days</span><br><b class="num ${cls(g)}" style="font-size:20px">${g==null?'–':sign(g)}</b></div>`}).join('')}</div>
+  <p class="soft small">${{fb:'Likes here are Page likes. Facebook does not share total views this way.',ig:'Likes are added up from your latest 50 posts.',yt:'YouTube rounds subscriber counts to three digits.',manual:'You type these numbers in. Update them any day to build the chart.'}[a.src]}${now(a,'v')!=null?` Views: ${full(now(a,'v'))}.`:''}${now(a,'l')!=null?` Likes: ${full(now(a,'l'))}.`:''}</p>
+  <div class="duo">${a.src==='manual'?btn('d-up','Update numbers'):btn('d-ref','Refresh')}${btn('d-del','Remove','bad')}</div>`,()=>{
+    const u=$('#d-up'),r=$('#d-ref');if(u)u.onclick=()=>D.manual(a.p,a);if(r)r.onclick=()=>run(r,refresh,finish);
+    $('#d-del').onclick=()=>{const l=acc(),i=l.indexOf(a);if(i<0)return;l.splice(i,1);save();close();render();toast(a.name+' removed','Undo',()=>{l.splice(i,0,a);save();render()})}})},
+backup(){const data=JSON.stringify({folio:1,saved:new Date().toISOString(),accounts:S.accounts,appId:S.appId});
+  if(!S.accounts.length)return toast('No accounts of your own to back up yet.');
+  open('Save backup',`<p>Your accounts and every reading. It leaves out your PIN, YouTube key and Facebook login.</p>${errp}${HOSTED?btn('bk-dl','Download backup file'):''}${btn('bk-cp','Copy backup text',HOSTED?'alt':'')}`,()=>{
+    $('#bk-cp').onclick=e=>run(e.currentTarget,()=>copy(data));const d=$('#bk-dl');if(d)d.onclick=()=>run(d,async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=`folio-backup-${dkey(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})})},
+restore(){open('Restore',`<p>${S.accounts.length?`This replaces the ${S.accounts.length} ${S.accounts.length===1?'account':'accounts'} in Folio now. You can undo it straight after.`:'Choose a backup file, or paste the backup text.'}</p>${btn('rs-f','Choose backup file','alt')}<label for="rs-t">Or paste backup text<textarea class="fld" id="rs-t" rows="4"></textarea></label>${errp}${btn('rs-go','Restore')}`,()=>{
+  const file=$('#restore-file');$('#rs-f').onclick=()=>{file.value='';file.click()};file.onchange=async()=>{const f=file.files[0],box=$('#rs-t');if(f&&box){box.value=await f.text();toast('File loaded. Tap Restore.')}};
+  $('#rs-go').onclick=e=>{SB.querySelector('.err').textContent='';const old=S.accounts;run(e.currentTarget,async()=>{let j;try{j=JSON.parse($('#rs-t').value)}catch{}if(!j||j.folio!==1||!Array.isArray(j.accounts))throw Error('That is not a Folio backup.');leaveDemo();S.accounts=j.accounts.map(clean);if(/^\d+$/.test(j.appId||''))S.appId=S.appId||j.appId;save()},()=>{close();render();toast(`${S.accounts.length} restored`,'Undo',()=>{S.accounts=old;save();render()})})}})},
+how(){open('How updates work',`<h3>Refreshes by itself</h3><p>Facebook Pages, linked Instagram accounts and YouTube. Folio checks when you open it, if the last check was over 30 minutes ago, or when you tap refresh.</p><h3>You type in</h3><p>TikTok, LinkedIn, X and anything else. Open the account and tap Update numbers.</p><h3>History</h3><p>Folio keeps one reading a day, on the days you open it. Platforms do not hand over past totals, so charts grow from the day you add an account.</p>`)},
+source(){open('Source and privacy',`<h3>Where numbers come from</h3><p>Meta’s Graph API and the YouTube Data API, the official sources, or you.</p><h3>Where they stay</h3><p>In this browser on this device. Folio has no server and sends your numbers nowhere. Clearing browser data erases them, so save a backup.</p><h3>Your login</h3><p>You sign in on Facebook’s window. Folio gets read access that you can remove any time in Facebook under Apps and websites.</p>${btn('wipe','Erase everything in Folio','bad')}`,()=>{
+  const b=$('#wipe');let armed=false;b.onclick=()=>{if(!armed){armed=true;b.querySelector('.t').textContent='Tap again to erase for good';setTimeout(()=>{armed=false;if(b.isConnected&&!b.dataset.s)b.querySelector('.t').textContent='Erase everything in Folio'},4000);return}run(b,async()=>{S=blank();demo=false;save()},()=>finish('Everything erased'))}})},
+lock(){if(S.pin)return keypad('Enter your PIN to turn off app lock',async p=>{if(!await check(p))return false;S.pin=null;keep();render();toast('App lock is off');return true},true);
+  let first='';keypad('Choose a 4 digit PIN',async p=>{if(!first){first=p;return'Enter it once more'}if(p!==first){first='';return'Those did not match. Choose a PIN'}const salt=uid()+uid();S.pin={salt,h:await hash(p,salt)};keep();render();toast('App lock is on');return true},true)},
+demo(){demo=true;demoAcc=sample();lastBig=null;tab='overview';render()},exit(){leaveDemo();tab='overview';render()}
+};
+const keep=()=>{const d=demo;demo=false;save();demo=d};
+
+/* ---------- app lock ---------- */
+const hash=async(p,salt)=>{if(!crypto.subtle)throw Error();const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:150000},k,256))].map(b=>b.toString(16).padStart(2,'0')).join('')};
+const check=async p=>await hash(p,S.pin.salt)===S.pin.h;
+function keypad(title,done,cancel){
+  const L=$('#lock');let pin='',busy=false,miss=0;L.hidden=false;L.style.opacity=1;$('#app').inert=$('#nav').inert=true;
+  L.innerHTML=`<div class="drift"><i></i><i></i><i></i></div>${mark.replaceAll('"36"','"64"')}<p id="lk-t" aria-live="polite" style="font-weight:600;text-align:center;max-width:28ch">${title}</p><div class="dots"><i></i><i></i><i></i><i></i></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="tap" data-n="${n}">${n}</button>`).join('')}<button class="t" data-n="x">${cancel?'Cancel':'Forgot'}</button><button class="tap" data-n="0">0</button><button class="t" data-n="b">Delete</button></div>`;
+  const T=$('#lk-t'),ds=L.querySelector('.dots'),draw=()=>[...ds.children].forEach((d,i)=>d.classList.toggle('f',i<pin.length));
+  const hide=()=>{removeEventListener('keydown',key);L.style.opacity=0;$('#app').inert=$('#nav').inert=false;setTimeout(()=>L.hidden=true,220)};
+  let armed=false;
+  const press=async n=>{if(busy)return;
+    if(n==='x'){if(cancel)return hide();if(!armed){armed=true;T.textContent='A PIN cannot be recovered. Tap Forgot again to erase Folio and start over.';return}S=blank();save();hide();render();return toast('Folio was erased')}
+    if(n==='b'){pin=pin.slice(0,-1);return draw()}
+    if(pin.length<4){pin+=n;buzz(6);draw()}
+    if(pin.length===4){busy=true;let r;try{[r]=await Promise.all([done(pin),wait(160)])}catch{r='This browser cannot store a PIN safely.'}
+      if(r===true)return hide();pin='';if(typeof r==='string')T.textContent=r;else{miss++;ds.classList.add('bad');buzz([20,50,20]);T.textContent='Wrong PIN. Try again.';await wait(340);ds.classList.remove('bad');if(miss>=5){for(let s=30;s>0;s--){T.textContent=`Too many tries. Wait ${s} seconds.`;await wait(1000)}miss=0;T.textContent='Enter your PIN'}}draw();busy=false}};
+  const key=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('b')};
+  L.onclick=e=>{const b=e.target.closest('[data-n]');if(b)press(b.dataset.n)};addEventListener('keydown',key)}
+
+/* ---------- taps ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){if(d.tab!==tab){tab=d.tab;render();scrollTo(0,0)}}
+  else if(d.range){range=+d.range;render()}else if(d.metric){metric=d.metric;lastBig=null;render()}else if(d.cmp){cmpBy=d.cmp;render()}
+  else if(d.open)D.detail(d.open);else if(d.do)D[d.do]();
+  else if(d.pick){d.pick==='facebook'||d.pick==='instagram'?D.meta():d.pick==='youtube'?D.youtube():D.manual(d.pick)}
+  else if(d.type)D.manual(d.type)});
+addEventListener('offline',()=>toast('You are offline. Your last numbers are still here.'));
+const auto=()=>{if(!demo&&HOSTED&&navigator.onLine&&!refreshing&&!sheet.open&&$('#lock').hidden&&Date.now()-S.last>18e5&&S.accounts.some(a=>a.src!=='manual')){const b=$('#b-ref');if(b)doRefresh(b)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});
+
+/* ---------- start ---------- */
+async function start(h){
+  if(V[h?.tab])tab=h.tab;if(h&&'demo'in h)demo=h.demo;
+  render();const locked=!!S.pin;if(locked)keypad('Enter your PIN',check,false);
+  if(HOSTED&&S.appId)loadSDK(S.appId).catch(()=>{});
+  await wait(h?.tab?0:900);const s=$('#splash');s.classList.add('go');setTimeout(()=>s.remove(),450);if(!locked)auto()}
+window.claude?.hot?.snapshot?.(()=>({tab,demo}));
+if(HOSTED){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const i=document.createElement('link');i.rel='icon';i.href='icons/icon-192.png';document.head.append(i);navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
