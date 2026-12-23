@@ -77,7 +77,8 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .seg button[aria-pressed=true]{background:#fff;color:#1a3bc0}
 .seg.lt{background:var(--card)}.seg.lt button[aria-pressed=true]{background:var(--blue);color:#fff}
 .seg.icons{padding:4px}.seg.icons button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;transition:color .25s,transform .16s var(--out)}
-.seg.icons button[aria-pressed=true]{background:transparent;color:#fff}
+.seg.icons button[aria-pressed=true]{background:transparent;color:var(--blue)}
+.seg.icons button.hot{color:#fff}
 .seg.icons svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg.icons .gl{position:absolute;inset:0;filter:url(#gooF);pointer-events:none;z-index:0}
 .seg.icons .gl i{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--blue)}
@@ -174,6 +175,7 @@ function morphBlob(){const row=$('.seg.icons');if(!row)return;
   if(!$('#gooF'))document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gooF"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg>');
   const h=row.querySelector('.gl .h'),t=row.querySelector('.gl .t'),on=row.querySelector(morphTo||'[aria-pressed=true]');if(!h||!on)return;
   const cx=on.offsetLeft+on.offsetWidth/2-22,from=blobAt==null?cx:blobAt;blobAt=cx;
+  row.querySelectorAll('button').forEach(b=>b.classList.toggle('hot',b===on));
   h.style.transform=t.style.transform=`translateX(${cx}px)`;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===cx)return;
   h.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${cx}px)`}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
